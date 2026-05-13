@@ -5,6 +5,8 @@ import { colors } from '../constants/colors'
 import { useAuthFlowStore } from '../store/authFlowStore'
 import { useSessionStore } from '../store/sessionStore'
 import { ChatRoomScreen } from '../screens/ChatRoomScreen'
+import { MapPickerScreen } from '../screens/MapPickerScreen'
+import { NavigationScreen } from '../screens/NavigationScreen'
 import { NotificationsScreen } from '../screens/NotificationsScreen'
 import { PaymentScreen } from '../screens/PaymentScreen'
 import { PostRouteScreen } from '../screens/PostRouteScreen'
@@ -58,6 +60,16 @@ export function AppNavigator() {
                         <Stack.Screen component={NotificationsScreen} name="Notifications" />
                         <Stack.Screen component={PaymentScreen} name="Payment" />
                         <Stack.Screen component={ChatRoomScreen} name="ChatRoom" />
+                        <Stack.Screen
+                            component={NavigationScreen}
+                            name="Navigation"
+                            options={{ gestureEnabled: false }}
+                        />
+                        <Stack.Screen
+                            component={MapPickerScreen}
+                            name="MapPicker"
+                            options={{ presentation: 'fullScreenModal' }}
+                        />
                     </>
                 )}
             </Stack.Navigator>

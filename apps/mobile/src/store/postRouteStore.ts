@@ -10,6 +10,10 @@ import { useSessionStore } from './sessionStore'
 const initialDraft: CreateRoutePayload = {
     fromCity: 'Indiranagar, Bangalore',
     toCity: '',
+    fromLat: 0,
+    fromLng: 0,
+    toLat: 0,
+    toLng: 0,
     departureDate: '',
     departureTime: '',
     transportMode: 'Private SUV',

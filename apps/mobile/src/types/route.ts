@@ -40,6 +40,10 @@ export type RouteRequest = {
 export type CreateRoutePayload = {
     fromCity: string
     toCity: string
+    fromLat?: number
+    fromLng?: number
+    toLat?: number
+    toLng?: number
     departureDate: string
     departureTime: string
     transportMode: string
