@@ -1,11 +1,13 @@
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons'
 import type { NativeStackScreenProps } from '@react-navigation/native-stack'
-import { ScrollView, Text, View } from 'react-native'
+import { useEffect } from 'react'
+import { Pressable, ScrollView, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
 import { Input } from '../components/ui/Input'
+import { RouteMapView } from '../components/ui/RouteMapView'
 import { TopBar } from '../components/ui/TopBar'
 import { RouteTracker } from '../components/ui/RouteTracker'
 import { typography } from '../constants/typography'
@@ -15,8 +17,28 @@ import type { RootStackParamList } from '../navigation/types'
 
 type Props = NativeStackScreenProps<RootStackParamList, 'PostRoute'>
 
-export function PostRouteScreen({ navigation }: Props) {
+export function PostRouteScreen({ navigation, route }: Props) {
     const { draft, updateDraft, submitDraft, saving, error } = usePostRouteStore()
+
+    // Handle location picked from MapPickerScreen
+    useEffect(() => {
+        const picked = route.params?.pickedLocation
+        if (!picked) return
+
+        if (picked.mode === 'origin') {
+            updateDraft({
+                fromCity: picked.label,
+                fromLat: picked.latitude,
+                fromLng: picked.longitude,
+            })
+        } else {
+            updateDraft({
+                toCity: picked.label,
+                toLat: picked.latitude,
+                toLng: picked.longitude,
+            })
+        }
+    }, [route.params?.pickedLocation, updateDraft])
 
     async function handleSubmit() {
         const routeId = await submitDraft()
@@ -24,6 +46,10 @@ export function PostRouteScreen({ navigation }: Props) {
             navigation.replace('RouteDetail', { routeId })
         }
     }
+
+    const hasOriginCoords = (draft.fromLat ?? 0) !== 0 || (draft.fromLng ?? 0) !== 0
+    const hasDestCoords = (draft.toLat ?? 0) !== 0 || (draft.toLng ?? 0) !== 0
+    const hasMapPreview = hasOriginCoords && hasDestCoords
 
     return (
         <SafeAreaView className="flex-1 bg-surface-base">
@@ -71,21 +97,84 @@ export function PostRouteScreen({ navigation }: Props) {
                     </Text>
                 </View>
 
+                {/* Location pickers — tap to open map */}
                 <View className="gap-4 rounded-[28px] bg-surface-card p-6">
-                    <Input
-                        label="From"
-                        leftIcon={<Ionicons color="#4648D4" name="navigate" size={18} />}
-                        onChangeText={(value) => updateDraft({ fromCity: value })}
-                        value={draft.fromCity}
-                    />
-                    <Input
-                        label="To"
-                        leftIcon={<Ionicons color="#0051D5" name="location-outline" size={18} />}
-                        onChangeText={(value) => updateDraft({ toCity: value })}
-                        placeholder="Destination City"
-                        value={draft.toCity}
-                    />
+                    {/* From */}
+                    <Pressable
+                        onPress={() =>
+                            navigation.navigate('MapPicker', {
+                                mode: 'origin',
+                                initialLat: draft.fromLat,
+                                initialLng: draft.fromLng,
+                                initialLabel: draft.fromCity,
+                            })
+                        }
+                    >
+                        <View pointerEvents="none">
+                            <Input
+                                editable={false}
+                                label="From"
+                                leftIcon={<Ionicons color="#4648D4" name="navigate" size={18} />}
+                                rightIcon={
+                                    <MaterialCommunityIcons
+                                        color={hasOriginCoords ? '#16A34A' : '#767586'}
+                                        name={hasOriginCoords ? 'check-circle' : 'map-search'}
+                                        size={18}
+                                    />
+                                }
+                                value={draft.fromCity}
+                                placeholder="Tap to pick on map"
+                            />
+                        </View>
+                    </Pressable>
+
+                    {/* To */}
+                    <Pressable
+                        onPress={() =>
+                            navigation.navigate('MapPicker', {
+                                mode: 'destination',
+                                initialLat: draft.toLat,
+                                initialLng: draft.toLng,
+                                initialLabel: draft.toCity,
+                            })
+                        }
+                    >
+                        <View pointerEvents="none">
+                            <Input
+                                editable={false}
+                                label="To"
+                                leftIcon={
+                                    <Ionicons color="#0051D5" name="location-outline" size={18} />
+                                }
+                                rightIcon={
+                                    <MaterialCommunityIcons
+                                        color={hasDestCoords ? '#16A34A' : '#767586'}
+                                        name={hasDestCoords ? 'check-circle' : 'map-search'}
+                                        size={18}
+                                    />
+                                }
+                                value={draft.toCity}
+                                placeholder="Tap to pick on map"
+                            />
+                        </View>
+                    </Pressable>
                 </View>
+
+                {/* Live map preview once both points are picked */}
+                {hasMapPreview && (
+                    <View className="overflow-hidden rounded-[24px]">
+                        <RouteMapView
+                            fromLat={draft.fromLat ?? 0}
+                            fromLng={draft.fromLng ?? 0}
+                            toLat={draft.toLat ?? 0}
+                            toLng={draft.toLng ?? 0}
+                            fromLabel={draft.fromCity}
+                            toLabel={draft.toCity}
+                            height={200}
+                            borderRadius={24}
+                        />
+                    </View>
+                )}
 
                 <View className="flex-row gap-4">
                     <View className="flex-1">
