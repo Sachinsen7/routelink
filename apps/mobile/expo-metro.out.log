@@ -1,0 +1,19 @@
+env: load .env
+env: export EXPO_PUBLIC_AUTH_API_URL EXPO_PUBLIC_CHAT_API_URL EXPO_PUBLIC_NOTIFICATION_API_URL EXPO_PUBLIC_PAYMENT_API_URL EXPO_PUBLIC_ROUTE_API_URL EXPO_PUBLIC_USER_API_URL
+Starting project at D:\movi\routelink\apps\mobile
+Starting Metro Bundler
+
+warning: Bundler cache is empty, rebuilding (this may take a minute)
+Waiting on http://localhost:8081
+Logs for your project will appear below.
+Android .\index.ts ░░░░░░░░░░░░░░░░  0.0% (0/1)
+Android .\index.ts ░░░░░░░░░░░░░░░░  2.1% ( 6/41)
+Android .\index.ts ▓▓░░░░░░░░░░░░░░ 13.2% ( 35/102)
+Android .\index.ts ▓▓▓▓░░░░░░░░░░░░ 28.9% (144/340)
+Android .\index.ts ▓▓▓▓▓▓▓░░░░░░░░░ 44.4% (476/785)
+Android .\index.ts ▓▓▓▓▓▓▓▓░░░░░░░░ 55.9% (687/919)
+Android .\index.ts ▓▓▓▓▓▓▓▓▓░░░░░░░ 61.6% ( 930/1185)
+Android .\index.ts ▓▓▓▓▓▓▓▓▓▓▓▓░░░░ 79.1% (1133/1274)
+Android .\index.ts ▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░ 91.0% (1354/1419)
+Android .\index.ts ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░ 99.9% (1584/1585)
+Android Bundled 32871ms index.ts (1595 modules)
