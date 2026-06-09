@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { Badge } from '../components/ui/Badge'
 import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
+import { RouteMapView } from '../components/ui/RouteMapView'
 import { RouteTracker } from '../components/ui/RouteTracker'
 import { TopBar } from '../components/ui/TopBar'
 import { media } from '../constants/media'
@@ -113,7 +114,17 @@ export function RouteDetailScreen({ navigation, route }: Props) {
                 contentContainerClassName="gap-6 px-4 pb-32 pt-4"
                 showsVerticalScrollIndicator={false}
             >
-                <Image className="h-72 w-full rounded-[24px]" source={{ uri: media.routeMap }} />
+                {/* Real Google Map showing the route */}
+                <RouteMapView
+                    fromLat={routeDetail.fromLat}
+                    fromLng={routeDetail.fromLng}
+                    toLat={routeDetail.toLat}
+                    toLng={routeDetail.toLng}
+                    fromLabel={routeDetail.fromCity}
+                    toLabel={routeDetail.toCity}
+                    height={288}
+                    borderRadius={24}
+                />
 
                 <Card className="gap-6 bg-surface-card p-6">
                     <View className="flex-row items-center justify-between">
@@ -301,6 +312,34 @@ export function RouteDetailScreen({ navigation, route }: Props) {
                         />
                     </View>
                 </View>
+
+                {/* Navigate button — only shown when route has real coordinates */}
+                {(routeDetail.fromLat !== 0 || routeDetail.toLat !== 0) && (
+                    <View className="mt-3">
+                        <Button
+                            fullWidth
+                            icon={
+                                <MaterialCommunityIcons
+                                    color="white"
+                                    name="navigation"
+                                    size={18}
+                                />
+                            }
+                            label="Navigate This Route"
+                            onPress={() =>
+                                navigation.navigate('Navigation', {
+                                    routeId: routeDetail.id,
+                                    originLat: routeDetail.fromLat,
+                                    originLng: routeDetail.fromLng,
+                                    destLat: routeDetail.toLat,
+                                    destLng: routeDetail.toLng,
+                                    originLabel: routeDetail.fromCity,
+                                    destLabel: routeDetail.toCity,
+                                })
+                            }
+                        />
+                    </View>
+                )}
             </View>
         </SafeAreaView>
     )

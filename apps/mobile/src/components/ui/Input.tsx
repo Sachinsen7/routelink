@@ -11,6 +11,7 @@ type InputProps = TextInputProps & {
     hint?: string
     error?: string | null
     leftIcon?: ReactNode
+    rightIcon?: ReactNode
     containerClassName?: string
 }
 
@@ -19,6 +20,7 @@ export function Input({
     hint,
     error,
     leftIcon,
+    rightIcon,
     containerClassName,
     onFocus,
     onBlur,
@@ -64,6 +66,7 @@ export function Input({
                     placeholderTextColor={colors.text.muted}
                     {...rest}
                 />
+                {rightIcon}
             </View>
 
             {error ? (
