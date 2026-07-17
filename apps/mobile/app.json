@@ -48,8 +48,7 @@
           "locationWhenInUsePermission": "movi needs your location to show your position on the map."
         }
       ],
-      "expo-font",
-      "@react-native-community/datetimepicker"
+      "expo-font"
     ],
     "web": {
       "favicon": "./assets/favicon.png"
