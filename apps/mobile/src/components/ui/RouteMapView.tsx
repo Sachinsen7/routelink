@@ -104,7 +104,7 @@ export function RouteMapView({
                 scrollEnabled={false}
                 showsCompass={false}
                 showsMyLocationButton={false}
-                showsPointsOfInterests
+                showsPointsOfInterest
                 showsTraffic={false}
                 style={StyleSheet.absoluteFillObject}
                 zoomEnabled={false}
