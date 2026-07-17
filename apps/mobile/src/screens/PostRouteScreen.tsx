@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
+import { DateTimeField } from '../components/ui/DateTimeField'
 import { Input } from '../components/ui/Input'
 import { RouteMapView } from '../components/ui/RouteMapView'
 import { TopBar } from '../components/ui/TopBar'
@@ -14,6 +15,8 @@ import { RouteTracker } from '../components/ui/RouteTracker'
 import { typography } from '../constants/typography'
 import { usePostRouteStore } from '../store/postRouteStore'
 import { cn } from '../utils/cn'
+import { formatCurrency } from '../utils/format'
+import { estimateFare, haversineDistanceKm } from '../utils/pricing'
 import type { RootStackParamList } from '../navigation/types'
 
 type Props = NativeStackScreenProps<RootStackParamList, 'PostRoute'>
@@ -21,14 +24,53 @@ type Props = NativeStackScreenProps<RootStackParamList, 'PostRoute'>
 const TRANSPORT_MODES: Array<{
     value: string
     icon: ComponentProps<typeof MaterialCommunityIcons>['name']
+    hasCapacity: boolean
 }> = [
-    { value: 'Car', icon: 'car' },
-    { value: 'Bike', icon: 'motorbike' },
-    { value: 'Auto', icon: 'rickshaw' },
-    { value: 'Bus', icon: 'bus' },
-    { value: 'Train', icon: 'train' },
-    { value: 'Flight', icon: 'airplane' },
+    { value: 'Car', icon: 'car', hasCapacity: true },
+    { value: 'Bike', icon: 'motorbike', hasCapacity: true },
+    { value: 'Auto', icon: 'rickshaw', hasCapacity: true },
+    { value: 'Bus', icon: 'bus', hasCapacity: false },
+    { value: 'Train', icon: 'train', hasCapacity: false },
+    { value: 'Flight', icon: 'airplane', hasCapacity: false },
 ]
+
+function parseDraftDate(dateStr: string): Date | null {
+    if (!dateStr) return null
+    const [year, month, day] = dateStr.split('-').map(Number)
+    if (!year || !month || !day) return null
+    return new Date(year, month - 1, day)
+}
+
+function formatDraftDate(date: Date): string {
+    const year = date.getFullYear()
+    const month = String(date.getMonth() + 1).padStart(2, '0')
+    const day = String(date.getDate()).padStart(2, '0')
+    return `${year}-${month}-${day}`
+}
+
+function parseDraftTime(timeStr: string): Date | null {
+    if (!timeStr) return null
+    const [hours, minutes] = timeStr.split(':').map(Number)
+    if (Number.isNaN(hours) || Number.isNaN(minutes)) return null
+    const date = new Date()
+    date.setHours(hours, minutes, 0, 0)
+    return date
+}
+
+function formatDraftTime(date: Date): string {
+    const hours = String(date.getHours()).padStart(2, '0')
+    const minutes = String(date.getMinutes()).padStart(2, '0')
+    return `${hours}:${minutes}`
+}
+
+function timeOfDayLabel(timeStr: string): string | null {
+    if (!timeStr) return null
+    const hour = Number(timeStr.split(':')[0])
+    if (Number.isNaN(hour)) return null
+    if (hour < 12) return 'Morning'
+    if (hour < 17) return 'Afternoon'
+    return 'Evening'
+}
 
 export function PostRouteScreen({ navigation, route }: Props) {
     const { draft, updateDraft, submitDraft, saving, error } = usePostRouteStore()
@@ -52,6 +94,27 @@ export function PostRouteScreen({ navigation, route }: Props) {
         }
     }, [route.params?.pickedLocation, updateDraft])
 
+    const hasOriginCoords = (draft.fromLat ?? 0) !== 0 || (draft.fromLng ?? 0) !== 0
+    const hasDestCoords = (draft.toLat ?? 0) !== 0 || (draft.toLng ?? 0) !== 0
+    const hasMapPreview = hasOriginCoords && hasDestCoords
+
+    const distanceKm = hasMapPreview
+        ? haversineDistanceKm(
+              { latitude: draft.fromLat ?? 0, longitude: draft.fromLng ?? 0 },
+              { latitude: draft.toLat ?? 0, longitude: draft.toLng ?? 0 }
+          )
+        : 0
+
+    useEffect(() => {
+        if (!hasMapPreview) return
+
+        const fare = estimateFare(distanceKm, draft.transportMode)
+        if (fare !== draft.price) {
+            updateDraft({ price: fare })
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [hasMapPreview, distanceKm, draft.transportMode])
+
     async function handleSubmit() {
         const routeId = await submitDraft()
         if (routeId) {
@@ -59,9 +122,25 @@ export function PostRouteScreen({ navigation, route }: Props) {
         }
     }
 
-    const hasOriginCoords = (draft.fromLat ?? 0) !== 0 || (draft.fromLng ?? 0) !== 0
-    const hasDestCoords = (draft.toLat ?? 0) !== 0 || (draft.toLng ?? 0) !== 0
-    const hasMapPreview = hasOriginCoords && hasDestCoords
+    function selectTransportMode(mode: (typeof TRANSPORT_MODES)[number]) {
+        updateDraft({
+            transportMode: mode.value,
+            seatsTotal: mode.hasCapacity ? draft.seatsTotal || 2 : 1,
+        })
+    }
+
+    const showsSeats =
+        TRANSPORT_MODES.find((mode) => mode.value === draft.transportMode)?.hasCapacity ?? true
+
+    const formProgress =
+        [hasOriginCoords, hasDestCoords, Boolean(draft.departureDate), Boolean(draft.departureTime)].filter(
+            Boolean
+        ).length / 4
+
+    const timeOfDay = timeOfDayLabel(draft.departureTime)
+    const efficiencyText = hasMapPreview
+        ? `${timeOfDay ? `${timeOfDay} d` : 'D'}epartures from ${draft.fromCity.split(',')[0]} to ${draft.toCity.split(',')[0]} typically find travelers within minutes.`
+        : 'Pick your route to see live matching insights for your lane.'
 
     return (
         <SafeAreaView className="flex-1 bg-surface-base">
@@ -186,19 +265,22 @@ export function PostRouteScreen({ navigation, route }: Props) {
 
                 <View className="flex-row gap-4">
                     <View className="flex-1">
-                        <Input
+                        <DateTimeField
                             label="Departure Date"
-                            onChangeText={(value) => updateDraft({ departureDate: value })}
-                            placeholder="YYYY-MM-DD"
-                            value={draft.departureDate}
+                            minimumDate={new Date()}
+                            mode="date"
+                            onChange={(date) => updateDraft({ departureDate: formatDraftDate(date) })}
+                            placeholder="Choose a date"
+                            value={parseDraftDate(draft.departureDate)}
                         />
                     </View>
                     <View className="flex-1">
-                        <Input
+                        <DateTimeField
                             label="Departure Time"
-                            onChangeText={(value) => updateDraft({ departureTime: value })}
-                            placeholder="08:30"
-                            value={draft.departureTime}
+                            mode="time"
+                            onChange={(date) => updateDraft({ departureTime: formatDraftTime(date) })}
+                            placeholder="Choose a time"
+                            value={parseDraftTime(draft.departureTime)}
                         />
                     </View>
                 </View>
@@ -219,7 +301,7 @@ export function PostRouteScreen({ navigation, route }: Props) {
                                         selected ? 'bg-brand-700' : 'bg-surface-card'
                                     )}
                                     key={mode.value}
-                                    onPress={() => updateDraft({ transportMode: mode.value })}
+                                    onPress={() => selectTransportMode(mode)}
                                 >
                                     <MaterialCommunityIcons
                                         color={selected ? 'white' : '#464554'}
@@ -241,29 +323,63 @@ export function PostRouteScreen({ navigation, route }: Props) {
                     </View>
                 </View>
 
-                <View className="flex-row gap-4">
-                    <View className="flex-1">
-                        <Input
-                            keyboardType="numeric"
-                            label="Seats"
-                            onChangeText={(value) =>
-                                updateDraft({ seatsTotal: Number(value.replace(/\D/g, '') || 0) })
-                            }
-                            value={String(draft.seatsTotal)}
-                        />
+                {showsSeats && (
+                    <View className="flex-row gap-4">
+                        <View className="flex-1">
+                            <Input
+                                keyboardType="numeric"
+                                label="Seats / Package Slots"
+                                onChangeText={(value) =>
+                                    updateDraft({ seatsTotal: Number(value.replace(/\D/g, '') || 0) })
+                                }
+                                value={String(draft.seatsTotal)}
+                            />
+                        </View>
                     </View>
-                </View>
+                )}
 
                 <View className="flex-row gap-4">
                     <View className="flex-1">
-                        <Input
-                            keyboardType="numeric"
-                            label="Price"
-                            onChangeText={(value) =>
-                                updateDraft({ price: Number(value.replace(/[^\d.]/g, '') || 0) })
-                            }
-                            value={String(draft.price)}
-                        />
+                        <Text
+                            className={cn(
+                                typography.classes.label,
+                                'text-[11px] uppercase tracking-[1.8px] text-text-muted'
+                            )}
+                        >
+                            Fare
+                        </Text>
+                        <View className="mt-2 min-h-14 justify-center rounded-[20px] bg-brand-100 px-4">
+                            {hasMapPreview ? (
+                                <>
+                                    <Text
+                                        className={cn(
+                                            typography.classes.display,
+                                            'text-xl text-brand-700'
+                                        )}
+                                    >
+                                        {formatCurrency(draft.price)}
+                                    </Text>
+                                    <Text
+                                        className={cn(
+                                            typography.classes.bodyMedium,
+                                            'text-xs text-brand-900'
+                                        )}
+                                    >
+                                        Set automatically from distance & transport, for fair
+                                        pricing.
+                                    </Text>
+                                </>
+                            ) : (
+                                <Text
+                                    className={cn(
+                                        typography.classes.bodyMedium,
+                                        'py-4 text-sm text-brand-900'
+                                    )}
+                                >
+                                    Pick both locations to see the fare
+                                </Text>
+                            )}
+                        </View>
                     </View>
                     <View className="flex-1">
                         <Input
@@ -299,12 +415,11 @@ export function PostRouteScreen({ navigation, route }: Props) {
                                     'mt-1 text-sm leading-6 text-text-secondary'
                                 )}
                             >
-                                Morning departures from Indiranagar typically find travelers within
-                                minutes.
+                                {efficiencyText}
                             </Text>
                         </View>
                     </View>
-                    <RouteTracker progress={0.68} />
+                    <RouteTracker progress={formProgress} />
                 </Card>
 
                 {error ? (

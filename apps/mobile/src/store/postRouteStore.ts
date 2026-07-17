@@ -18,7 +18,7 @@ const initialDraft: CreateRoutePayload = {
     departureTime: '',
     transportMode: 'Car',
     seatsTotal: 2,
-    price: 1450,
+    price: 0,
     description: '',
 }
 

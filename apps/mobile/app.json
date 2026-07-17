@@ -1,8 +1,8 @@
 {
   "expo": {
-    "name": "RouteLink",
-    "slug": "routelink-mobile",
-    "scheme": "routelink",
+    "name": "movi",
+    "slug": "movi-mobile",
+    "scheme": "movi",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -14,16 +14,16 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.routelink.mobile",
+      "bundleIdentifier": "com.movi.mobile",
       "config": {
         "googleMapsApiKey": "AIzaSyBRVRuckikTaIwtZp5jUqcND_pYeXOnmQE"
       },
       "infoPlist": {
-        "NSLocationWhenInUseUsageDescription": "RouteLink needs your location to show your position on the map and provide turn-by-turn navigation."
+        "NSLocationWhenInUseUsageDescription": "movi needs your location to show your position on the map and provide turn-by-turn navigation."
       }
     },
     "android": {
-      "package": "com.routelink.mobile",
+      "package": "com.movi.mobile",
       "adaptiveIcon": {
         "backgroundColor": "#F5FAFE",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -45,10 +45,11 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "RouteLink needs your location to show your position on the map."
+          "locationWhenInUsePermission": "movi needs your location to show your position on the map."
         }
       ],
-      "expo-font"
+      "expo-font",
+      "@react-native-community/datetimepicker"
     ],
     "web": {
       "favicon": "./assets/favicon.png"
