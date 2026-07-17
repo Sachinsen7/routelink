@@ -5,7 +5,7 @@
  */
 import { MaterialCommunityIcons } from '@expo/vector-icons'
 import { useEffect, useRef, useState } from 'react'
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native'
+import { ActivityIndicator, Platform, StyleSheet, Text, View } from 'react-native'
 import MapView, { Marker, Polyline, PROVIDER_GOOGLE } from 'react-native-maps'
 
 import { colors } from '../../constants/colors'
@@ -107,7 +107,7 @@ export function RouteMapView({
                 initialRegion={initialRegion}
                 liteMode={false}
                 mapType="standard"
-                provider={PROVIDER_GOOGLE}
+                provider={Platform.OS === 'android' ? PROVIDER_GOOGLE : undefined}
                 scrollEnabled={false}
                 showsCompass={false}
                 showsMyLocationButton={false}

@@ -1,62 +1,57 @@
 {
-    "expo": {
-        "name": "RouteLink",
-        "slug": "routelink-mobile",
-        "scheme": "routelink",
-        "version": "1.0.0",
-        "orientation": "portrait",
-        "icon": "./assets/icon.png",
-        "userInterfaceStyle": "light",
-        "newArchEnabled": true,
-        "splash": {
-            "image": "./assets/splash-icon.png",
-            "resizeMode": "contain",
-            "backgroundColor": "#F5FAFE"
-        },
-        "ios": {
-            "supportsTablet": true,
-            "bundleIdentifier": "com.routelink.mobile",
-            "config": {
-                "googleMapsApiKey": "AIzaSyBRVRuckikTaIwtZp5jUqcND_pYeXOnmQE"
-            },
-            "infoPlist": {
-                "NSLocationWhenInUseUsageDescription": "RouteLink needs your location to show your position on the map and provide turn-by-turn navigation.",
-                "NSLocationAlwaysAndWhenInUseUsageDescription": "RouteLink needs your location to track your route in the background during active navigation."
-            }
-        },
-        "android": {
-            "package": "com.routelink.mobile",
-            "adaptiveIcon": {
-                "backgroundColor": "#F5FAFE",
-                "foregroundImage": "./assets/android-icon-foreground.png",
-                "backgroundImage": "./assets/android-icon-background.png",
-                "monochromeImage": "./assets/android-icon-monochrome.png"
-            },
-            "predictiveBackGestureEnabled": false,
-            "config": {
-                "googleMaps": {
-                    "apiKey": "AIzaSyBRVRuckikTaIwtZp5jUqcND_pYeXOnmQE"
-                }
-            },
-            "permissions": [
-                "android.permission.ACCESS_FINE_LOCATION",
-                "android.permission.ACCESS_COARSE_LOCATION",
-                "android.permission.ACCESS_BACKGROUND_LOCATION"
-            ]
-        },
-        "plugins": [
-            "expo-dev-client",
-            [
-                "expo-location",
-                {
-                    "locationAlwaysAndWhenInUsePermission": "RouteLink needs your location to show your position on the map and provide turn-by-turn navigation.",
-                    "locationWhenInUsePermission": "RouteLink needs your location to show your position on the map.",
-                    "isAndroidBackgroundLocationEnabled": true
-                }
-            ]
-        ],
-        "web": {
-            "favicon": "./assets/favicon.png"
+  "expo": {
+    "name": "RouteLink",
+    "slug": "routelink-mobile",
+    "scheme": "routelink",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#F5FAFE"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.routelink.mobile",
+      "config": {
+        "googleMapsApiKey": "AIzaSyBRVRuckikTaIwtZp5jUqcND_pYeXOnmQE"
+      },
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "RouteLink needs your location to show your position on the map and provide turn-by-turn navigation."
+      }
+    },
+    "android": {
+      "package": "com.routelink.mobile",
+      "adaptiveIcon": {
+        "backgroundColor": "#F5FAFE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "config": {
+        "googleMaps": {
+          "apiKey": "AIzaSyBRVRuckikTaIwtZp5jUqcND_pYeXOnmQE"
         }
+      },
+      "permissions": [
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_COARSE_LOCATION"
+      ]
+    },
+    "plugins": [
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "RouteLink needs your location to show your position on the map."
+        }
+      ],
+      "expo-font"
+    ],
+    "web": {
+      "favicon": "./assets/favicon.png"
     }
+  }
 }

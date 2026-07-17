@@ -207,7 +207,7 @@ export function NavigationScreen({ navigation, route }: Props) {
                 }}
                 mapType="standard"
                 onPanDrag={() => setIsFollowing(false)}
-                provider={PROVIDER_GOOGLE}
+                provider={Platform.OS === 'android' ? PROVIDER_GOOGLE : undefined}
                 showsBuildings
                 showsCompass={false}
                 showsMyLocationButton={false}

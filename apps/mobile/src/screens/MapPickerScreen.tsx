@@ -9,6 +9,7 @@ import * as Location from 'expo-location'
 import { useEffect, useRef, useState } from 'react'
 import {
     ActivityIndicator,
+    Platform,
     Pressable,
     StyleSheet,
     Text,
@@ -134,7 +135,7 @@ export function MapPickerScreen({ navigation, route }: Props) {
                 ref={mapRef}
                 initialRegion={initialRegion}
                 onPress={handleMapPress}
-                provider={PROVIDER_GOOGLE}
+                provider={Platform.OS === 'android' ? PROVIDER_GOOGLE : undefined}
                 showsMyLocationButton={false}
                 showsUserLocation
                 style={StyleSheet.absoluteFillObject}
