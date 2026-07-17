@@ -1,8 +1,3 @@
-/**
- * RouteMapView
- * Displays a real Google Map with the route polyline between two points.
- * Replaces the static image in RouteDetailScreen.
- */
 import { MaterialCommunityIcons } from '@expo/vector-icons'
 import { useEffect, useRef, useState } from 'react'
 import { ActivityIndicator, Platform, StyleSheet, Text, View } from 'react-native'
@@ -73,7 +68,6 @@ export function RouteMapView({
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [fromLat, fromLng, toLat, toLng])
 
-    // Fit map to route bounds once directions load
     useEffect(() => {
         if (directions && mapRef.current) {
             mapRef.current.fitToCoordinates(directions.polylineCoords, {
@@ -83,7 +77,6 @@ export function RouteMapView({
         }
     }, [directions])
 
-    // Fallback region when no valid coords
     const fallbackRegion = {
         latitude: 20.5937,
         longitude: 78.9629,
@@ -101,7 +94,7 @@ export function RouteMapView({
         : fallbackRegion
 
     return (
-        <View style={[styles.container, { height, borderRadius, overflow: 'hidden' }]}>
+        <View className="w-full bg-surface-high" style={{ height, borderRadius, overflow: 'hidden' }}>
             <MapView
                 ref={mapRef}
                 initialRegion={initialRegion}
@@ -116,7 +109,6 @@ export function RouteMapView({
                 style={StyleSheet.absoluteFillObject}
                 zoomEnabled={false}
             >
-                {/* Route polyline */}
                 {directions && (
                     <Polyline
                         coordinates={directions.polylineCoords}
@@ -128,48 +120,48 @@ export function RouteMapView({
                     />
                 )}
 
-                {/* Origin marker */}
                 {hasValidCoords && (
                     <Marker coordinate={origin} title={fromLabel}>
-                        <View style={styles.originMarker}>
-                            <View style={styles.originDot} />
+                        <View className="h-[18px] w-[18px] items-center justify-center rounded-full bg-white" style={shadowStyles.originMarker}>
+                            <View className="h-2.5 w-2.5 rounded-full bg-brand-700" />
                         </View>
                     </Marker>
                 )}
 
-                {/* Destination marker */}
                 {hasValidCoords && (
                     <Marker coordinate={dest} title={toLabel}>
-                        <View style={styles.destMarker}>
+                        <View className="h-8 w-8 items-center justify-center rounded-full bg-brand-700" style={shadowStyles.destMarker}>
                             <MaterialCommunityIcons color="white" name="map-marker" size={20} />
                         </View>
                     </Marker>
                 )}
             </MapView>
 
-            {/* Loading overlay */}
             {loading && (
-                <View style={styles.overlay}>
+                <View className="absolute inset-0 items-center justify-center gap-2 bg-[rgba(247,249,251,0.7)]">
                     <ActivityIndicator color={colors.brand['700']} size="small" />
                 </View>
             )}
 
-            {/* No coords placeholder */}
             {!hasValidCoords && !loading && (
-                <View style={styles.overlay}>
+                <View className="absolute inset-0 items-center justify-center gap-2 bg-[rgba(247,249,251,0.7)]">
                     <MaterialCommunityIcons
                         color={colors.text.muted}
                         name="map-outline"
                         size={32}
                     />
-                    <Text style={styles.placeholderText}>Map preview unavailable</Text>
+                    <Text className="font-manrope text-[13px] text-text-muted">
+                        Map preview unavailable
+                    </Text>
                 </View>
             )}
 
-            {/* Route info badge */}
             {directions && (
-                <View style={styles.infoBadge}>
-                    <Text style={styles.infoBadgeText}>
+                <View
+                    className="absolute bottom-[10px] left-[10px] rounded-xl bg-white/[0.92] px-[10px] py-[5px]"
+                    style={shadowStyles.infoBadge}
+                >
+                    <Text className="font-manrope-semibold text-xs text-text-primary">
                         {directions.totalDistance} · {directions.totalDuration}
                     </Text>
                 </View>
@@ -178,49 +170,15 @@ export function RouteMapView({
     )
 }
 
-const styles = StyleSheet.create({
-    container: {
-        width: '100%',
-        backgroundColor: '#E6E8EA',
-    },
-    overlay: {
-        ...StyleSheet.absoluteFillObject,
-        backgroundColor: 'rgba(247,249,251,0.7)',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: 8,
-    },
-    placeholderText: {
-        fontFamily: 'Manrope_400Regular',
-        fontSize: 13,
-        color: '#767586',
-    },
+const shadowStyles = StyleSheet.create({
     originMarker: {
-        width: 18,
-        height: 18,
-        borderRadius: 9,
-        backgroundColor: 'white',
-        alignItems: 'center',
-        justifyContent: 'center',
         shadowColor: '#000',
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.2,
         shadowRadius: 3,
         elevation: 3,
     },
-    originDot: {
-        width: 10,
-        height: 10,
-        borderRadius: 5,
-        backgroundColor: '#4648D4',
-    },
     destMarker: {
-        width: 32,
-        height: 32,
-        borderRadius: 16,
-        backgroundColor: '#4648D4',
-        alignItems: 'center',
-        justifyContent: 'center',
         shadowColor: '#4648D4',
         shadowOffset: { width: 0, height: 3 },
         shadowOpacity: 0.35,
@@ -228,22 +186,10 @@ const styles = StyleSheet.create({
         elevation: 6,
     },
     infoBadge: {
-        position: 'absolute',
-        bottom: 10,
-        left: 10,
-        backgroundColor: 'rgba(255,255,255,0.92)',
-        borderRadius: 12,
-        paddingHorizontal: 10,
-        paddingVertical: 5,
         shadowColor: '#000',
         shadowOffset: { width: 0, height: 1 },
         shadowOpacity: 0.1,
         shadowRadius: 4,
         elevation: 3,
-    },
-    infoBadgeText: {
-        fontFamily: 'Manrope_600SemiBold',
-        fontSize: 12,
-        color: '#191C1E',
     },
 })
