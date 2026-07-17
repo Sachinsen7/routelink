@@ -2,6 +2,7 @@ import type { NavigatorScreenParams } from '@react-navigation/native'
 
 export type AuthStackParamList = {
     Onboarding: undefined
+    RoleSelection: undefined
     LoginSignup: undefined
     OtpVerification: undefined
 }
