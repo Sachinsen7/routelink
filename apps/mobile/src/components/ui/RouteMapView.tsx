@@ -1,6 +1,7 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons'
+import * as Location from 'expo-location'
 import { useEffect, useRef, useState } from 'react'
-import { ActivityIndicator, Platform, StyleSheet, Text, View } from 'react-native'
+import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import MapView, { Marker, Polyline, PROVIDER_GOOGLE } from 'react-native-maps'
 
 import { colors } from '../../constants/colors'
@@ -31,6 +32,30 @@ export function RouteMapView({
     const [directions, setDirections] = useState<DirectionsResult | null>(null)
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState<string | null>(null)
+    const [showsUserLocation, setShowsUserLocation] = useState(false)
+    const [retryKey, setRetryKey] = useState(0)
+
+    useEffect(() => {
+        let cancelled = false
+
+        async function enableLiveLocation() {
+            const { status } = await Location.getForegroundPermissionsAsync()
+            const granted =
+                status === 'granted'
+                    ? true
+                    : (await Location.requestForegroundPermissionsAsync()).status === 'granted'
+
+            if (!cancelled && granted) {
+                setShowsUserLocation(true)
+            }
+        }
+
+        enableLiveLocation()
+
+        return () => {
+            cancelled = true
+        }
+    }, [])
 
     const hasValidCoords =
         fromLat !== 0 || fromLng !== 0 || toLat !== 0 || toLng !== 0
@@ -66,7 +91,7 @@ export function RouteMapView({
             cancelled = true
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [fromLat, fromLng, toLat, toLng])
+    }, [fromLat, fromLng, toLat, toLng, retryKey])
 
     useEffect(() => {
         if (directions && mapRef.current) {
@@ -106,6 +131,7 @@ export function RouteMapView({
                 showsMyLocationButton={false}
                 showsPointsOfInterest
                 showsTraffic={false}
+                showsUserLocation={showsUserLocation}
                 style={StyleSheet.absoluteFillObject}
                 zoomEnabled={false}
             >
@@ -155,6 +181,21 @@ export function RouteMapView({
                     </Text>
                 </View>
             )}
+
+            {error && !loading ? (
+                <Pressable
+                    className="absolute inset-0 items-center justify-center gap-2 bg-[rgba(247,249,251,0.85)]"
+                    onPress={() => setRetryKey((key) => key + 1)}
+                >
+                    <MaterialCommunityIcons
+                        color={colors.danger['500']}
+                        name="map-marker-alert-outline"
+                        size={28}
+                    />
+                    <Text className="font-manrope text-[13px] text-text-muted">{error}</Text>
+                    <Text className="font-manrope-semibold text-xs text-brand-700">Tap to retry</Text>
+                </Pressable>
+            ) : null}
 
             {directions && (
                 <View
