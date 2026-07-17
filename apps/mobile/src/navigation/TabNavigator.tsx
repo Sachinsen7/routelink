@@ -1,11 +1,14 @@
-import { BlurView } from 'expo-blur'
+import { LinearGradient } from 'expo-linear-gradient'
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons'
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
 import type { BottomTabNavigationOptions } from '@react-navigation/bottom-tabs'
 import { useNavigation } from '@react-navigation/native'
+import { useEffect } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated'
 
 import { colors } from '../constants/colors'
+import { spring } from '../constants/motion'
 import { shadows } from '../constants/shadows'
 import { typography } from '../constants/typography'
 import { HomeScreen } from '../features/home/screens/HomeScreen'
@@ -37,55 +40,68 @@ function getTabLabel(routeName: keyof MainTabParamList) {
     }
 }
 
-function renderTabIcon(routeName: keyof MainTabParamList, color: string, focused: boolean) {
+function TabIcon({
+    routeName,
+    color,
+    focused,
+}: {
+    routeName: keyof MainTabParamList
+    color: string
+    focused: boolean
+}) {
+    const scale = useSharedValue(1)
+
+    useEffect(() => {
+        scale.value = withSpring(focused ? 1.08 : 1, spring.tap)
+    }, [focused, scale])
+
+    const animatedStyle = useAnimatedStyle(() => ({
+        transform: [{ scale: scale.value }],
+    }))
+
     const wrapperClassName = focused
         ? 'min-w-[58px] items-center rounded-[18px] bg-brand-100 px-4 py-2'
         : 'min-w-[58px] items-center px-4 py-2'
 
-    switch (routeName) {
-        case 'Home':
-            return (
-                <View className={wrapperClassName}>
-                    <Ionicons color={color} name={focused ? 'home' : 'home-outline'} size={22} />
-                </View>
-            )
-        case 'Discover':
-            return (
-                <View className={wrapperClassName}>
-                    <Ionicons
-                        color={color}
-                        name={focused ? 'compass' : 'compass-outline'}
-                        size={22}
-                    />
-                </View>
-            )
-        case 'Post':
-            return (
-                <View className={wrapperClassName}>
-                    <MaterialCommunityIcons color={color} name="plus-circle" size={26} />
-                </View>
-            )
-        case 'Chat':
-            return (
-                <View className={wrapperClassName}>
-                    <MaterialCommunityIcons
-                        color={color}
-                        name={focused ? 'message-text' : 'message-text-outline'}
-                        size={22}
-                    />
-                </View>
-            )
-        case 'Profile':
-            return (
-                <View className={wrapperClassName}>
-                    <MaterialCommunityIcons
-                        color={color}
-                        name={focused ? 'account-circle' : 'account-circle-outline'}
-                        size={24}
-                    />
-                </View>
-            )
-    }
+    return (
+        <Animated.View className={wrapperClassName} style={animatedStyle}>
+            {routeName === 'Home' && (
+                <Ionicons color={color} name={focused ? 'home' : 'home-outline'} size={22} />
+            )}
+            {routeName === 'Discover' && (
+                <Ionicons color={color} name={focused ? 'compass' : 'compass-outline'} size={22} />
+            )}
+            {routeName === 'Chat' && (
+                <MaterialCommunityIcons
+                    color={color}
+                    name={focused ? 'message-text' : 'message-text-outline'}
+                    size={22}
+                />
+            )}
+            {routeName === 'Profile' && (
+                <MaterialCommunityIcons
+                    color={color}
+                    name={focused ? 'account-circle' : 'account-circle-outline'}
+                    size={24}
+                />
+            )}
+        </Animated.View>
+    )
+}
+
+function PostFab() {
+    return (
+        <View className="items-center justify-center">
+            <LinearGradient
+                colors={[colors.brand['700'], colors.brand['500']]}
+                end={{ x: 1, y: 1 }}
+                start={{ x: 0, y: 0 }}
+                style={styles.fab}
+            >
+                <MaterialCommunityIcons color="white" name="plus" size={24} />
+            </LinearGradient>
+        </View>
+    )
 }
 
 function TabBarSurface() {
@@ -93,20 +109,17 @@ function TabBarSurface() {
         <View
             style={{
                 flex: 1,
-                overflow: 'hidden',
                 borderRadius: 24,
-                backgroundColor: 'rgba(255,255,255,0.72)',
+                backgroundColor: 'white',
             }}
-        >
-            <BlurView intensity={45} style={StyleSheet.absoluteFillObject} tint="light" />
-        </View>
+        />
     )
 }
 
 function getTabOptions(routeName: keyof MainTabParamList): BottomTabNavigationOptions {
     return {
         headerShown: false,
-        tabBarShowLabel: true,
+        tabBarShowLabel: routeName !== 'Post',
         tabBarHideOnKeyboard: true,
         tabBarActiveTintColor: colors.brand['700'],
         tabBarInactiveTintColor: colors.text.muted,
@@ -139,7 +152,12 @@ function getTabOptions(routeName: keyof MainTabParamList): BottomTabNavigationOp
                 {getTabLabel(routeName)}
             </Text>
         ),
-        tabBarIcon: ({ focused, color }) => renderTabIcon(routeName, color, focused),
+        tabBarIcon:
+            routeName === 'Post'
+                ? () => <PostFab />
+                : ({ focused, color }) => (
+                      <TabIcon color={color} focused={focused} routeName={routeName} />
+                  ),
     }
 }
 
@@ -185,3 +203,18 @@ export function TabNavigator() {
         </Tab.Navigator>
     )
 }
+
+const styles = StyleSheet.create({
+    fab: {
+        height: 56,
+        width: 56,
+        borderRadius: 28,
+        alignItems: 'center',
+        justifyContent: 'center',
+        shadowColor: '#4648D4',
+        shadowOffset: { width: 0, height: 6 },
+        shadowOpacity: 0.4,
+        shadowRadius: 10,
+        elevation: 10,
+    },
+})

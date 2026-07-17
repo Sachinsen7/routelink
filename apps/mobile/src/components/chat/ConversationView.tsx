@@ -123,7 +123,7 @@ export function ConversationView({ onBack }: ConversationViewProps) {
             </View>
 
             <FlatList
-                contentContainerClassName="gap-4 px-6 pb-6"
+                contentContainerClassName="gap-4 px-6 pb-4"
                 data={messages}
                 keyExtractor={(item) => item.id}
                 ListHeaderComponent={
@@ -176,7 +176,7 @@ export function ConversationView({ onBack }: ConversationViewProps) {
                 showsVerticalScrollIndicator={false}
             />
 
-            <View className="flex-row items-end gap-3 px-4 pb-8 pt-2">
+            <View className="flex-row items-end gap-3 px-4 pb-32 pt-2">
                 <View className="h-12 w-12 items-center justify-center rounded-pill bg-surface-high">
                     <Ionicons color="#767586" name="add" size={20} />
                 </View>
