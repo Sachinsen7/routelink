@@ -1,11 +1,12 @@
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons'
 import { useFocusEffect } from '@react-navigation/native'
-import { useCallback, useEffect, useState } from 'react'
-import { FlatList, Image, Pressable, Text, TextInput, View } from 'react-native'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Alert, FlatList, Image, Linking, Pressable, Text, TextInput, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { Card } from '../ui/Card'
 import { TopBar } from '../ui/TopBar'
+import { ChatSettingsSheet } from './ChatSettingsSheet'
 import { media } from '../../constants/media'
 import { typography } from '../../constants/typography'
 import { useChatStore } from '../../store/chatStore'
@@ -17,17 +18,33 @@ type ConversationViewProps = {
     onBack?: () => void
 }
 
+const TYPING_IDLE_MS = 2000
+
 export function ConversationView({ onBack }: ConversationViewProps) {
     const [message, setMessage] = useState('')
+    const [settingsOpen, setSettingsOpen] = useState(false)
     const userId = useSessionStore((state) => state.userId)
+    const typingIdleTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
     const {
         activeRoomId,
         partnerName,
         partnerSubtitle,
+        partnerOnline,
+        typingPartner,
+        muted,
         messages,
         loadMessages,
         sendTextMessage,
         sending,
+        connectSocket,
+        disconnectSocket,
+        sendTyping,
+        markLatestRead,
+        loadSettings,
+        toggleMute,
+        blockPartner,
+        clearConversation,
+        fetchPartnerPhone,
     } = useChatStore()
 
     useFocusEffect(
@@ -35,13 +52,13 @@ export function ConversationView({ onBack }: ConversationViewProps) {
             if (!activeRoomId) return
 
             loadMessages(activeRoomId)
+            loadSettings()
+            connectSocket(activeRoomId)
 
-            const timer = setInterval(() => {
-                loadMessages(activeRoomId)
-            }, 5000)
-
-            return () => clearInterval(timer)
-        }, [activeRoomId, loadMessages])
+            return () => {
+                disconnectSocket()
+            }
+        }, [activeRoomId, connectSocket, disconnectSocket, loadMessages, loadSettings])
     )
 
     useEffect(() => {
@@ -49,6 +66,35 @@ export function ConversationView({ onBack }: ConversationViewProps) {
             loadMessages(activeRoomId)
         }
     }, [activeRoomId, loadMessages])
+
+    useEffect(() => {
+        if (messages.length > 0) {
+            markLatestRead()
+        }
+    }, [messages, markLatestRead])
+
+    function handleChangeMessage(value: string) {
+        setMessage(value)
+        sendTyping(true)
+
+        if (typingIdleTimer.current) {
+            clearTimeout(typingIdleTimer.current)
+        }
+
+        typingIdleTimer.current = setTimeout(() => {
+            sendTyping(false)
+        }, TYPING_IDLE_MS)
+    }
+
+    async function handleCall() {
+        const phone = await fetchPartnerPhone()
+        if (!phone) {
+            Alert.alert('No phone number', "This traveler hasn't shared a phone number yet.")
+            return
+        }
+
+        Linking.openURL(`tel:${phone}`)
+    }
 
     if (!activeRoomId) {
         return (
@@ -92,9 +138,19 @@ export function ConversationView({ onBack }: ConversationViewProps) {
                     ) : undefined
                 }
                 rightSlot={
-                    <View className="flex-row gap-2">
-                        <Ionicons color="#767586" name="call-outline" size={20} />
-                        <Ionicons color="#767586" name="ellipsis-vertical" size={20} />
+                    <View className="flex-row items-center gap-3">
+                        <Ionicons
+                            color="#767586"
+                            name="call-outline"
+                            onPress={handleCall}
+                            size={20}
+                        />
+                        <Ionicons
+                            color="#767586"
+                            name="ellipsis-vertical"
+                            onPress={() => setSettingsOpen(true)}
+                            size={20}
+                        />
                     </View>
                 }
                 title="Chat"
@@ -115,10 +171,22 @@ export function ConversationView({ onBack }: ConversationViewProps) {
                                 'text-xs text-text-secondary'
                             )}
                         >
-                            {partnerSubtitle}
+                            {typingPartner
+                                ? 'Typing...'
+                                : partnerOnline
+                                  ? 'Online now'
+                                  : partnerSubtitle}
                         </Text>
                     </View>
-                    <View className="h-3 w-3 rounded-pill bg-success-500" />
+                    {muted && (
+                        <MaterialCommunityIcons color="#767586" name="bell-off-outline" size={16} />
+                    )}
+                    <View
+                        className={cn(
+                            'h-3 w-3 rounded-pill',
+                            partnerOnline ? 'bg-success-500' : 'bg-stroke-muted'
+                        )}
+                    />
                 </Card>
             </View>
 
@@ -126,6 +194,22 @@ export function ConversationView({ onBack }: ConversationViewProps) {
                 contentContainerClassName="gap-4 px-6 pb-4"
                 data={messages}
                 keyExtractor={(item) => item.id}
+                ListFooterComponent={
+                    typingPartner ? (
+                        <View className="items-start">
+                            <View className="rounded-[24px] rounded-tl-[8px] bg-surface-card px-4 py-3">
+                                <Text
+                                    className={cn(
+                                        typography.classes.bodyMedium,
+                                        'text-sm text-text-muted'
+                                    )}
+                                >
+                                    {partnerName} is typing...
+                                </Text>
+                            </View>
+                        </View>
+                    ) : null
+                }
                 ListHeaderComponent={
                     <View className="rounded-[20px] bg-brand-100 px-4 py-3">
                         <Text
@@ -187,7 +271,7 @@ export function ConversationView({ onBack }: ConversationViewProps) {
                             'min-h-10 text-base text-text-primary'
                         )}
                         multiline
-                        onChangeText={setMessage}
+                        onChangeText={handleChangeMessage}
                         placeholder="Type a message..."
                         placeholderTextColor="#767586"
                         value={message}
@@ -200,6 +284,7 @@ export function ConversationView({ onBack }: ConversationViewProps) {
                         const nextMessage = message.trim()
                         if (!nextMessage) return
 
+                        sendTyping(false)
                         await sendTextMessage(nextMessage)
                         setMessage('')
                     }}
@@ -207,6 +292,15 @@ export function ConversationView({ onBack }: ConversationViewProps) {
                     <Ionicons color="#FFFFFF" name="arrow-up" size={20} />
                 </Pressable>
             </View>
+
+            <ChatSettingsSheet
+                muted={muted}
+                onBlock={blockPartner}
+                onClear={clearConversation}
+                onClose={() => setSettingsOpen(false)}
+                onToggleMute={toggleMute}
+                visible={settingsOpen}
+            />
         </SafeAreaView>
     )
 }

@@ -24,3 +24,7 @@ const serviceBaseUrls: Record<ServiceName, string> = {
 export function getServiceUrl(service: ServiceName) {
     return serviceBaseUrls[service]
 }
+
+export function getServiceWsUrl(service: ServiceName) {
+    return serviceBaseUrls[service].replace(/^http/, 'ws')
+}

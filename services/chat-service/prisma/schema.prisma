@@ -60,3 +60,23 @@ model MessageRead {
   @@unique([messageId, userId])
   @@index([userId])
 }
+
+model MutedRoom {
+  id      String   @id @default(uuid())
+  roomId  String
+  userId  String
+  mutedAt DateTime @default(now())
+
+  @@unique([roomId, userId])
+  @@index([userId])
+}
+
+model BlockedUser {
+  id        String   @id @default(uuid())
+  blockerId String
+  blockedId String
+  createdAt DateTime @default(now())
+
+  @@unique([blockerId, blockedId])
+  @@index([blockedId])
+}

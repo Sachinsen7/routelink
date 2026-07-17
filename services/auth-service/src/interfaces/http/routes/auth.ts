@@ -13,8 +13,8 @@ import { JwtTokenService } from '../../../infrastructure/security/jwtTokenServic
 export async function registerAuthRoutes(app: FastifyInstance) {
     const authRepository = new PrismaAuthRepository()
     const tokenService = new JwtTokenService(
-        process.env.JWT_ACCESS_SECRET || 'routelink-access-secret',
-        process.env.JWT_REFRESH_SECRET || 'routelink-refresh-secret'
+        process.env.JWT_ACCESS_SECRET || 'movi-access-secret',
+        process.env.JWT_REFRESH_SECRET || 'movi-refresh-secret'
     )
 
     const otpProvider = new TwilioOtpProvider(
@@ -143,5 +143,16 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         } catch (error) {
             return reply.code(401).send({ message: (error as Error).message })
         }
+    })
+
+    app.get('/auth/internal/users/:id/phone', async (request, reply) => {
+        const params = request.params as { id: string }
+        const user = await authRepository.findUserById(params.id)
+
+        if (!user) {
+            return reply.code(404).send({ message: 'user not found' })
+        }
+
+        return reply.send({ phone: user.phone })
     })
 }
