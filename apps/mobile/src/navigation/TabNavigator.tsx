@@ -13,6 +13,7 @@ import { ChatScreen } from '../screens/ChatScreen'
 import { DiscoverScreen } from '../screens/DiscoverScreen'
 import { ProfileScreen } from '../screens/ProfileScreen'
 import { useNotificationsStore } from '../store/notificationsStore'
+import { hapticSelection } from '../utils/haptics'
 import type { MainTabParamList, RootStackParamList } from './types'
 
 const Tab = createBottomTabNavigator<MainTabParamList>()
@@ -149,7 +150,10 @@ export function TabNavigator() {
     )
 
     return (
-        <Tab.Navigator screenOptions={({ route }) => getTabOptions(route.name)}>
+        <Tab.Navigator
+            screenListeners={{ tabPress: hapticSelection }}
+            screenOptions={({ route }) => getTabOptions(route.name)}
+        >
             <Tab.Screen component={HomeScreen} name="Home" />
             <Tab.Screen component={DiscoverScreen} name="Discover" />
             <Tab.Screen

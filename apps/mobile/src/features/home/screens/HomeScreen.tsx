@@ -149,10 +149,11 @@ export function HomeScreen() {
                 }
                 data={recommendedRoutes}
                 keyExtractor={(item) => item.id}
-                renderItem={({ item }) => (
+                renderItem={({ item, index }) => (
                     <View className="mb-4 px-6">
                         <RouteCard
                             actionLabel="View details"
+                            index={index}
                             matchLabel="AI match"
                             onPress={() => navigation.navigate('RouteDetail', { routeId: item.id })}
                             route={item}

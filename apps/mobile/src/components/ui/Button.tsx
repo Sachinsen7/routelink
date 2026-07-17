@@ -5,8 +5,10 @@ import { LinearGradient } from 'expo-linear-gradient'
 import { EaseView } from 'react-native-ease'
 
 import { colors } from '../../constants/colors'
+import { spring } from '../../constants/motion'
 import { typography } from '../../constants/typography'
 import { cn } from '../../utils/cn'
+import { hapticTap } from '../../utils/haptics'
 
 type Variant = 'primary' | 'secondary' | 'ghost'
 
@@ -25,14 +27,23 @@ function ButtonComponent({
     fullWidth,
     className,
     disabled,
+    onPressIn,
     ...rest
 }: ButtonProps) {
     return (
-        <Pressable className={fullWidth ? 'w-full' : undefined} disabled={disabled} {...rest}>
+        <Pressable
+            className={fullWidth ? 'w-full' : undefined}
+            disabled={disabled}
+            onPressIn={(event) => {
+                hapticTap()
+                onPressIn?.(event)
+            }}
+            {...rest}
+        >
             {({ pressed }) => (
                 <EaseView
                     animate={{ scale: pressed ? 0.98 : 1, opacity: disabled ? 0.55 : 1 }}
-                    transition={{ type: 'spring', damping: 18, stiffness: 240 }}
+                    transition={{ type: 'spring', ...spring.tap }}
                 >
                     {variant === 'primary' ? (
                         <LinearGradient

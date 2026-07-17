@@ -136,10 +136,11 @@ export function DiscoverScreen() {
                 }
                 data={discoverRoutes}
                 keyExtractor={(item) => item.id}
-                renderItem={({ item }) => (
+                renderItem={({ item, index }) => (
                     <View className="mb-6 px-6">
                         <RouteCard
                             actionLabel="Book Space"
+                            index={index}
                             matchLabel="Verified"
                             onPress={() => navigation.navigate('RouteDetail', { routeId: item.id })}
                             route={item}
