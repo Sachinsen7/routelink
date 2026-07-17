@@ -23,7 +23,7 @@ export function RouteTracker({ progress = 0.5, className }: RouteTrackerProps) {
     }, [pulse])
 
     const pulseStyle = useAnimatedStyle(() => ({
-        transform: [{ scale: 1 + pulse.value * 0.5 }],
+        transform: [{ translateY: -8 }, { scale: 1 + pulse.value * 0.5 }],
         opacity: 1 - pulse.value * 0.5,
     }))
 
@@ -34,7 +34,7 @@ export function RouteTracker({ progress = 0.5, className }: RouteTrackerProps) {
                 style={{ width: `${clampedProgress * 100}%` }}
             />
             <Animated.View
-                className="absolute top-1/2 h-4 w-4 -translate-y-2 rounded-pill bg-brand-700/40"
+                className="absolute top-1/2 h-4 w-4 rounded-pill bg-brand-700/40"
                 style={[{ left: `${Math.max(0, clampedProgress * 100 - 6)}%` }, pulseStyle]}
             />
             <View

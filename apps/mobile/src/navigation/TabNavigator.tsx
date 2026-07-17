@@ -2,9 +2,8 @@ import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons'
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs'
 import { CommonActions } from '@react-navigation/native'
-import { BlurView } from 'expo-blur'
 import { useEffect } from 'react'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { Pressable, Text, View } from 'react-native'
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
@@ -174,22 +173,18 @@ function CustomTabBar({ state, navigation }: BottomTabBarProps) {
 
     return (
         <View
-            className="absolute left-3 right-3 overflow-hidden rounded-[28px]"
-            style={[styles.bar, { bottom: Math.max(16, insets.bottom + 8) }]}
+            className="absolute bottom-0 left-0 right-0 flex-row items-center border-t border-stroke-muted bg-white"
+            style={{ paddingBottom: insets.bottom, height: 64 + insets.bottom }}
         >
-            <BlurView intensity={40} style={StyleSheet.absoluteFillObject} tint="light" />
-            <View className="absolute inset-0 bg-white/80" />
-            <View className="flex-row items-center">
-                {TAB_ORDER.map((routeName) => (
-                    <TabButton
-                        badge={routeName === 'Chat' ? unreadCount : undefined}
-                        focused={focusedRouteName === routeName}
-                        key={routeName}
-                        onPress={() => handlePress(routeName)}
-                        routeName={routeName}
-                    />
-                ))}
-            </View>
+            {TAB_ORDER.map((routeName) => (
+                <TabButton
+                    badge={routeName === 'Chat' ? unreadCount : undefined}
+                    focused={focusedRouteName === routeName}
+                    key={routeName}
+                    onPress={() => handlePress(routeName)}
+                    routeName={routeName}
+                />
+            ))}
         </View>
     )
 }
@@ -208,14 +203,3 @@ export function TabNavigator() {
         </Tab.Navigator>
     )
 }
-
-const styles = StyleSheet.create({
-    bar: {
-        height: 86,
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 12 },
-        shadowOpacity: 0.12,
-        shadowRadius: 28,
-        elevation: 12,
-    },
-})
