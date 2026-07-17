@@ -1,6 +1,5 @@
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons'
 import type { NativeStackScreenProps } from '@react-navigation/native-stack'
-import type { ComponentProps } from 'react'
 import { useEffect, useState } from 'react'
 import { Pressable, ScrollView, Text, View } from 'react-native'
 import Animated, { FadeInRight } from 'react-native-reanimated'
@@ -13,6 +12,7 @@ import { Input } from '../components/ui/Input'
 import { RouteMapView } from '../components/ui/RouteMapView'
 import { TopBar } from '../components/ui/TopBar'
 import { RouteTracker } from '../components/ui/RouteTracker'
+import { TRANSPORT_MODES } from '../constants/transport'
 import { typography } from '../constants/typography'
 import { usePostRouteStore } from '../store/postRouteStore'
 import { cn } from '../utils/cn'
@@ -21,19 +21,6 @@ import { estimateFare, haversineDistanceKm } from '../utils/pricing'
 import type { RootStackParamList } from '../navigation/types'
 
 type Props = NativeStackScreenProps<RootStackParamList, 'PostRoute'>
-
-const TRANSPORT_MODES: Array<{
-    value: string
-    icon: ComponentProps<typeof MaterialCommunityIcons>['name']
-    hasCapacity: boolean
-}> = [
-    { value: 'Car', icon: 'car', hasCapacity: true },
-    { value: 'Bike', icon: 'motorbike', hasCapacity: true },
-    { value: 'Auto', icon: 'rickshaw', hasCapacity: true },
-    { value: 'Bus', icon: 'bus', hasCapacity: false },
-    { value: 'Train', icon: 'train', hasCapacity: false },
-    { value: 'Flight', icon: 'airplane', hasCapacity: false },
-]
 
 function parseDraftDate(dateStr: string): Date | null {
     if (!dateStr) return null

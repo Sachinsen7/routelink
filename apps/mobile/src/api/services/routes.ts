@@ -6,11 +6,17 @@ import type {
     RouteRequestType,
 } from '../../types/route'
 
-export function searchRoutes(params?: {
+export type SearchRoutesParams = {
     fromCity?: string
     toCity?: string
     departureAfter?: string
-}) {
+    departureBefore?: string
+    transportMode?: string
+    minPrice?: number
+    maxPrice?: number
+}
+
+export function searchRoutes(params?: SearchRoutesParams) {
     const search = new URLSearchParams()
 
     if (params?.fromCity) {
@@ -23,6 +29,22 @@ export function searchRoutes(params?: {
 
     if (params?.departureAfter) {
         search.set('departureAfter', params.departureAfter)
+    }
+
+    if (params?.departureBefore) {
+        search.set('departureBefore', params.departureBefore)
+    }
+
+    if (params?.transportMode) {
+        search.set('transportMode', params.transportMode)
+    }
+
+    if (params?.minPrice !== undefined) {
+        search.set('minPrice', String(params.minPrice))
+    }
+
+    if (params?.maxPrice !== undefined) {
+        search.set('maxPrice', String(params.maxPrice))
     }
 
     const suffix = search.toString() ? `?${search.toString()}` : ''

@@ -174,7 +174,7 @@ function CustomTabBar({ state, navigation }: BottomTabBarProps) {
     return (
         <View
             className="absolute bottom-0 left-0 right-0 flex-row items-center border-t border-stroke-muted bg-white"
-            style={{ paddingBottom: insets.bottom, height: 64 + insets.bottom }}
+            style={{ paddingBottom: insets.bottom, height: 84 + insets.bottom }}
         >
             {TAB_ORDER.map((routeName) => (
                 <TabButton
