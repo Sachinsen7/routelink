@@ -20,7 +20,6 @@ type Props = NativeStackScreenProps<RootStackParamList, 'PostRoute'>
 export function PostRouteScreen({ navigation, route }: Props) {
     const { draft, updateDraft, submitDraft, saving, error } = usePostRouteStore()
 
-    // Handle location picked from MapPickerScreen
     useEffect(() => {
         const picked = route.params?.pickedLocation
         if (!picked) return
@@ -97,9 +96,7 @@ export function PostRouteScreen({ navigation, route }: Props) {
                     </Text>
                 </View>
 
-                {/* Location pickers — tap to open map */}
                 <View className="gap-4 rounded-[28px] bg-surface-card p-6">
-                    {/* From */}
                     <Pressable
                         onPress={() =>
                             navigation.navigate('MapPicker', {
@@ -128,7 +125,6 @@ export function PostRouteScreen({ navigation, route }: Props) {
                         </View>
                     </Pressable>
 
-                    {/* To */}
                     <Pressable
                         onPress={() =>
                             navigation.navigate('MapPicker', {
@@ -160,7 +156,6 @@ export function PostRouteScreen({ navigation, route }: Props) {
                     </Pressable>
                 </View>
 
-                {/* Live map preview once both points are picked */}
                 {hasMapPreview && (
                     <View className="overflow-hidden rounded-[24px]">
                         <RouteMapView

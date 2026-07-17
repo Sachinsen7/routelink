@@ -16,7 +16,6 @@ type NavigationState = {
     userLocation: LatLng | null
     error: string | null
 
-    // Actions
     setUserLocation: (location: LatLng) => void
     loadDirections: (
         origin: LatLng,
@@ -45,7 +44,6 @@ export const useNavigationStore = create<NavigationState>((set, get) => ({
     setUserLocation: (location) => {
         set({ userLocation: location })
 
-        // Auto-advance steps based on proximity
         const { phase, directions, currentStepIndex } = get()
         if (phase !== 'navigating' || !directions) return
 
@@ -53,12 +51,10 @@ export const useNavigationStore = create<NavigationState>((set, get) => ({
         if (!currentStep) return
 
         const dist = haversineDistance(location, currentStep.endLocation)
-        // Advance step when within 30 meters of the step end point
         if (dist < 30 && currentStepIndex < directions.steps.length - 1) {
             set({ currentStepIndex: currentStepIndex + 1 })
         }
 
-        // Check arrival at destination (within 50 meters)
         if (get().destination) {
             const destDist = haversineDistance(location, get().destination!)
             if (destDist < 50) {
@@ -120,9 +116,8 @@ export const useNavigationStore = create<NavigationState>((set, get) => ({
     setPhase: (phase) => set({ phase }),
 }))
 
-/** Haversine distance in meters between two lat/lng points */
 function haversineDistance(a: LatLng, b: LatLng): number {
-    const R = 6371000 // Earth radius in meters
+    const R = 6371000
     const dLat = toRad(b.latitude - a.latitude)
     const dLng = toRad(b.longitude - a.longitude)
     const sinDLat = Math.sin(dLat / 2)

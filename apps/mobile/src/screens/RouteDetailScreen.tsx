@@ -114,7 +114,6 @@ export function RouteDetailScreen({ navigation, route }: Props) {
                 contentContainerClassName="gap-6 px-4 pb-32 pt-4"
                 showsVerticalScrollIndicator={false}
             >
-                {/* Real Google Map showing the route */}
                 <RouteMapView
                     fromLat={routeDetail.fromLat}
                     fromLng={routeDetail.fromLng}
@@ -313,7 +312,6 @@ export function RouteDetailScreen({ navigation, route }: Props) {
                     </View>
                 </View>
 
-                {/* Navigate button — only shown when route has real coordinates */}
                 {(routeDetail.fromLat !== 0 || routeDetail.toLat !== 0) && (
                     <View className="mt-3">
                         <Button
