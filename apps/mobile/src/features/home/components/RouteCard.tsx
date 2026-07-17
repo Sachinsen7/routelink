@@ -6,7 +6,6 @@ import Animated, { FadeInDown } from 'react-native-reanimated'
 import { Avatar } from '../../../components/ui/Avatar'
 import { Badge } from '../../../components/ui/Badge'
 import { Card } from '../../../components/ui/Card'
-import { RouteTracker } from '../../../components/ui/RouteTracker'
 import { stagger } from '../../../constants/motion'
 import { typography } from '../../../constants/typography'
 import type { RouteItem } from '../../../types/route'
@@ -109,19 +108,26 @@ export function RouteCard({
                             </Text>
                         </View>
 
-                        <View className="flex-[1.3] gap-3 px-2">
-                            <RouteTracker
-                                progress={Math.min(
-                                    0.8,
-                                    route.seatsAvailable / Math.max(route.seatsTotal, 1)
-                                )}
+                        <View className="flex-[1.3] items-center gap-1 px-2">
+                            <MaterialCommunityIcons
+                                color="#4648D4"
+                                name="arrow-right-thin"
+                                size={20}
                             />
-                            <View className="items-center">
+                            <View className="flex-row items-center gap-1">
                                 <MaterialCommunityIcons
-                                    color="#4648D4"
-                                    name="arrow-right-thin"
-                                    size={20}
+                                    color="#767586"
+                                    name="seat-outline"
+                                    size={12}
                                 />
+                                <Text
+                                    className={cn(
+                                        typography.classes.bodyMedium,
+                                        'text-[11px] text-text-muted'
+                                    )}
+                                >
+                                    {route.seatsAvailable} of {route.seatsTotal} left
+                                </Text>
                             </View>
                         </View>
 
