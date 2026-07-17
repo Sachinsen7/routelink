@@ -1,4 +1,5 @@
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons'
+import { useEffect, useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import Animated, { FadeInDown } from 'react-native-reanimated'
 
@@ -12,7 +13,8 @@ import type { RouteItem } from '../../../types/route'
 import { cn } from '../../../utils/cn'
 import { formatCompactDate, formatCurrency } from '../../../utils/format'
 import { hapticSelection } from '../../../utils/haptics'
-import { getTravelerPresentation } from '../../../utils/travelers'
+import { getUserProfile } from '../../../api/services/user'
+import type { UserProfile } from '../../../types/user'
 
 type RouteCardProps = {
     route: RouteItem
@@ -29,7 +31,27 @@ export function RouteCard({
     index = 0,
     onPress,
 }: RouteCardProps) {
-    const traveler = getTravelerPresentation(route.userId)
+    const [traveler, setTraveler] = useState<UserProfile | null>(null)
+
+    useEffect(() => {
+        let cancelled = false
+
+        getUserProfile(route.userId)
+            .then((profile) => {
+                if (!cancelled) setTraveler(profile)
+            })
+            .catch(() => {
+                if (!cancelled) setTraveler(null)
+            })
+
+        return () => {
+            cancelled = true
+        }
+    }, [route.userId])
+
+    const travelerName = traveler?.name ?? 'movi traveler'
+    const travelerRating = traveler?.averageRating ?? 0
+    const travelerReviews = traveler?.reviewsCount ?? 0
 
     return (
         <Animated.View entering={FadeInDown.delay(index * stagger.listItem).springify()}>
@@ -37,7 +59,7 @@ export function RouteCard({
                 <Card className="gap-5 rounded-[28px] bg-surface-card p-6">
                     <View className="flex-row items-start justify-between gap-4">
                         <View className="flex-row items-center gap-3">
-                            <Avatar name={traveler.name} uri={traveler.image} />
+                            <Avatar name={travelerName} uri={traveler?.avatarUrl} />
                             <View>
                                 <Text
                                     className={cn(
@@ -45,7 +67,7 @@ export function RouteCard({
                                         'text-base text-text-primary'
                                     )}
                                 >
-                                    {traveler.name}
+                                    {travelerName}
                                 </Text>
                                 <View className="mt-1 flex-row items-center gap-1">
                                     <Ionicons color="#904900" name="star" size={14} />
@@ -55,7 +77,9 @@ export function RouteCard({
                                             'text-xs text-text-secondary'
                                         )}
                                     >
-                                        {traveler.rating} ({traveler.deliveries} deliveries)
+                                        {travelerReviews > 0
+                                            ? `${travelerRating.toFixed(1)} (${travelerReviews} reviews)`
+                                            : 'No reviews yet'}
                                     </Text>
                                 </View>
                             </View>

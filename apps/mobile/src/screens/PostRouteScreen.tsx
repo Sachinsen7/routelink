@@ -1,8 +1,9 @@
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons'
 import type { NativeStackScreenProps } from '@react-navigation/native-stack'
 import type { ComponentProps } from 'react'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Pressable, ScrollView, Text, View } from 'react-native'
+import Animated, { FadeInRight } from 'react-native-reanimated'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { Button } from '../components/ui/Button'
@@ -74,6 +75,7 @@ function timeOfDayLabel(timeStr: string): string | null {
 
 export function PostRouteScreen({ navigation, route }: Props) {
     const { draft, updateDraft, submitDraft, saving, error } = usePostRouteStore()
+    const [step, setStep] = useState<1 | 2>(1)
 
     useEffect(() => {
         const picked = route.params?.pickedLocation
@@ -129,6 +131,14 @@ export function PostRouteScreen({ navigation, route }: Props) {
         })
     }
 
+    function handleBack() {
+        if (step === 2) {
+            setStep(1)
+        } else {
+            navigation.goBack()
+        }
+    }
+
     const showsSeats =
         TRANSPORT_MODES.find((mode) => mode.value === draft.transportMode)?.hasCapacity ?? true
 
@@ -136,6 +146,8 @@ export function PostRouteScreen({ navigation, route }: Props) {
         [hasOriginCoords, hasDestCoords, Boolean(draft.departureDate), Boolean(draft.departureTime)].filter(
             Boolean
         ).length / 4
+
+    const canContinue = hasMapPreview && Boolean(draft.departureDate) && Boolean(draft.departureTime)
 
     const timeOfDay = timeOfDayLabel(draft.departureTime)
     const efficiencyText = hasMapPreview
@@ -148,8 +160,8 @@ export function PostRouteScreen({ navigation, route }: Props) {
                 leftSlot={
                     <Ionicons
                         color="#464554"
-                        name="close"
-                        onPress={() => navigation.goBack()}
+                        name={step === 2 ? 'arrow-back' : 'close'}
+                        onPress={handleBack}
                         size={22}
                     />
                 }
@@ -161,13 +173,24 @@ export function PostRouteScreen({ navigation, route }: Props) {
                 showsVerticalScrollIndicator={false}
             >
                 <View className="gap-3">
+                    <View className="flex-row items-center gap-2">
+                        {[1, 2].map((segment) => (
+                            <View
+                                className={cn(
+                                    'h-1.5 flex-1 rounded-pill',
+                                    segment <= step ? 'bg-brand-700' : 'bg-brand-100'
+                                )}
+                                key={segment}
+                            />
+                        ))}
+                    </View>
                     <Text
                         className={cn(
                             typography.classes.label,
                             'text-xs uppercase tracking-[2px] text-brand-700'
                         )}
                     >
-                        Step 1 of 4
+                        Step {step} of 2
                     </Text>
                     <Text
                         className={cn(
@@ -175,7 +198,7 @@ export function PostRouteScreen({ navigation, route }: Props) {
                             'text-[34px] leading-[40px] text-text-primary'
                         )}
                     >
-                        Route details
+                        {step === 1 ? 'Route details' : 'Offer details'}
                     </Text>
                     <Text
                         className={cn(
@@ -183,256 +206,272 @@ export function PostRouteScreen({ navigation, route }: Props) {
                             'text-base leading-7 text-text-secondary'
                         )}
                     >
-                        Define your departure and arrival points to help travelers and packages find
-                        you.
+                        {step === 1
+                            ? 'Define your departure and arrival points to help travelers and packages find you.'
+                            : 'Confirm capacity and a note for whoever books your route.'}
                     </Text>
                 </View>
 
-                <View className="gap-4 rounded-[28px] bg-surface-card p-6">
-                    <Pressable
-                        onPress={() =>
-                            navigation.navigate('MapPicker', {
-                                mode: 'origin',
-                                initialLat: draft.fromLat,
-                                initialLng: draft.fromLng,
-                                initialLabel: draft.fromCity,
-                            })
-                        }
-                    >
-                        <View pointerEvents="none">
-                            <Input
-                                editable={false}
-                                label="From"
-                                leftIcon={<Ionicons color="#4648D4" name="navigate" size={18} />}
-                                rightIcon={
-                                    <MaterialCommunityIcons
-                                        color={hasOriginCoords ? '#16A34A' : '#767586'}
-                                        name={hasOriginCoords ? 'check-circle' : 'map-search'}
-                                        size={18}
+                {step === 1 ? (
+                    <Animated.View className="gap-8" entering={FadeInRight.springify()} key="step-1">
+                        <View className="gap-4 rounded-[28px] bg-surface-card p-6">
+                            <Pressable
+                                onPress={() =>
+                                    navigation.navigate('MapPicker', {
+                                        mode: 'origin',
+                                        initialLat: draft.fromLat,
+                                        initialLng: draft.fromLng,
+                                        initialLabel: draft.fromCity,
+                                    })
+                                }
+                            >
+                                <View pointerEvents="none">
+                                    <Input
+                                        editable={false}
+                                        label="From"
+                                        leftIcon={
+                                            <Ionicons color="#4648D4" name="navigate" size={18} />
+                                        }
+                                        rightIcon={
+                                            <MaterialCommunityIcons
+                                                color={hasOriginCoords ? '#16A34A' : '#767586'}
+                                                name={hasOriginCoords ? 'check-circle' : 'map-search'}
+                                                size={18}
+                                            />
+                                        }
+                                        value={draft.fromCity}
+                                        placeholder="Tap to pick on map"
                                     />
-                                }
-                                value={draft.fromCity}
-                                placeholder="Tap to pick on map"
-                            />
-                        </View>
-                    </Pressable>
+                                </View>
+                            </Pressable>
 
-                    <Pressable
-                        onPress={() =>
-                            navigation.navigate('MapPicker', {
-                                mode: 'destination',
-                                initialLat: draft.toLat,
-                                initialLng: draft.toLng,
-                                initialLabel: draft.toCity,
-                            })
-                        }
-                    >
-                        <View pointerEvents="none">
-                            <Input
-                                editable={false}
-                                label="To"
-                                leftIcon={
-                                    <Ionicons color="#0051D5" name="location-outline" size={18} />
+                            <Pressable
+                                onPress={() =>
+                                    navigation.navigate('MapPicker', {
+                                        mode: 'destination',
+                                        initialLat: draft.toLat,
+                                        initialLng: draft.toLng,
+                                        initialLabel: draft.toCity,
+                                    })
                                 }
-                                rightIcon={
-                                    <MaterialCommunityIcons
-                                        color={hasDestCoords ? '#16A34A' : '#767586'}
-                                        name={hasDestCoords ? 'check-circle' : 'map-search'}
-                                        size={18}
+                            >
+                                <View pointerEvents="none">
+                                    <Input
+                                        editable={false}
+                                        label="To"
+                                        leftIcon={
+                                            <Ionicons
+                                                color="#0051D5"
+                                                name="location-outline"
+                                                size={18}
+                                            />
+                                        }
+                                        rightIcon={
+                                            <MaterialCommunityIcons
+                                                color={hasDestCoords ? '#16A34A' : '#767586'}
+                                                name={hasDestCoords ? 'check-circle' : 'map-search'}
+                                                size={18}
+                                            />
+                                        }
+                                        value={draft.toCity}
+                                        placeholder="Tap to pick on map"
                                     />
-                                }
-                                value={draft.toCity}
-                                placeholder="Tap to pick on map"
-                            />
+                                </View>
+                            </Pressable>
                         </View>
-                    </Pressable>
-                </View>
 
-                {hasMapPreview && (
-                    <View className="overflow-hidden rounded-[24px]">
-                        <RouteMapView
-                            fromLat={draft.fromLat ?? 0}
-                            fromLng={draft.fromLng ?? 0}
-                            toLat={draft.toLat ?? 0}
-                            toLng={draft.toLng ?? 0}
-                            fromLabel={draft.fromCity}
-                            toLabel={draft.toCity}
-                            height={200}
-                            borderRadius={24}
-                        />
-                    </View>
-                )}
+                        {hasMapPreview && (
+                            <View className="overflow-hidden rounded-[24px]">
+                                <RouteMapView
+                                    fromLat={draft.fromLat ?? 0}
+                                    fromLng={draft.fromLng ?? 0}
+                                    toLat={draft.toLat ?? 0}
+                                    toLng={draft.toLng ?? 0}
+                                    fromLabel={draft.fromCity}
+                                    toLabel={draft.toCity}
+                                    height={200}
+                                    borderRadius={24}
+                                />
+                            </View>
+                        )}
 
-                <View className="flex-row gap-4">
-                    <View className="flex-1">
-                        <DateTimeField
-                            label="Departure Date"
-                            minimumDate={new Date()}
-                            mode="date"
-                            onChange={(date) => updateDraft({ departureDate: formatDraftDate(date) })}
-                            placeholder="Choose a date"
-                            value={parseDraftDate(draft.departureDate)}
-                        />
-                    </View>
-                    <View className="flex-1">
-                        <DateTimeField
-                            label="Departure Time"
-                            mode="time"
-                            onChange={(date) => updateDraft({ departureTime: formatDraftTime(date) })}
-                            placeholder="Choose a time"
-                            value={parseDraftTime(draft.departureTime)}
-                        />
-                    </View>
-                </View>
+                        <View className="flex-row gap-4">
+                            <View className="flex-1">
+                                <DateTimeField
+                                    label="Departure Date"
+                                    minimumDate={new Date()}
+                                    mode="date"
+                                    onChange={(date) =>
+                                        updateDraft({ departureDate: formatDraftDate(date) })
+                                    }
+                                    placeholder="Choose a date"
+                                    value={parseDraftDate(draft.departureDate)}
+                                />
+                            </View>
+                            <View className="flex-1">
+                                <DateTimeField
+                                    label="Departure Time"
+                                    mode="time"
+                                    onChange={(date) =>
+                                        updateDraft({ departureTime: formatDraftTime(date) })
+                                    }
+                                    placeholder="Choose a time"
+                                    value={parseDraftTime(draft.departureTime)}
+                                />
+                            </View>
+                        </View>
 
-                <View className="gap-3">
-                    <Text
-                        className={cn(typography.classes.label, 'text-xs uppercase text-text-muted')}
-                    >
-                        How are you travelling?
-                    </Text>
-                    <View className="flex-row flex-wrap gap-2">
-                        {TRANSPORT_MODES.map((mode) => {
-                            const selected = draft.transportMode === mode.value
-                            return (
-                                <Pressable
+                        <View className="gap-3">
+                            <Text
+                                className={cn(
+                                    typography.classes.label,
+                                    'text-xs uppercase text-text-muted'
+                                )}
+                            >
+                                How are you travelling?
+                            </Text>
+                            <View className="flex-row flex-wrap gap-2">
+                                {TRANSPORT_MODES.map((mode) => {
+                                    const selected = draft.transportMode === mode.value
+                                    return (
+                                        <Pressable
+                                            className={cn(
+                                                'flex-row items-center gap-2 rounded-pill px-4 py-3',
+                                                selected ? 'bg-brand-700' : 'bg-surface-card'
+                                            )}
+                                            key={mode.value}
+                                            onPress={() => selectTransportMode(mode)}
+                                        >
+                                            <MaterialCommunityIcons
+                                                color={selected ? 'white' : '#464554'}
+                                                name={mode.icon}
+                                                size={16}
+                                            />
+                                            <Text
+                                                className={cn(
+                                                    typography.classes.bodyMedium,
+                                                    'text-sm',
+                                                    selected ? 'text-white' : 'text-text-secondary'
+                                                )}
+                                            >
+                                                {mode.value}
+                                            </Text>
+                                        </Pressable>
+                                    )
+                                })}
+                            </View>
+                        </View>
+
+                        <Card className="gap-4 bg-surface-container">
+                            <View className="flex-row items-center gap-3">
+                                <View className="h-12 w-12 items-center justify-center rounded-pill bg-surface-card">
+                                    <MaterialCommunityIcons
+                                        color="#464554"
+                                        name="chart-timeline-variant"
+                                        size={22}
+                                    />
+                                </View>
+                                <View className="flex-1">
+                                    <Text
+                                        className={cn(
+                                            typography.classes.headline,
+                                            'text-lg text-text-primary'
+                                        )}
+                                    >
+                                        Suggested efficiency
+                                    </Text>
+                                    <Text
+                                        className={cn(
+                                            typography.classes.bodyMedium,
+                                            'mt-1 text-sm leading-6 text-text-secondary'
+                                        )}
+                                    >
+                                        {efficiencyText}
+                                    </Text>
+                                </View>
+                            </View>
+                            <RouteTracker progress={formProgress} />
+                        </Card>
+
+                        <Button
+                            fullWidth
+                            disabled={!canContinue}
+                            label="Continue to Offer Details"
+                            onPress={() => setStep(2)}
+                        />
+                    </Animated.View>
+                ) : (
+                    <Animated.View className="gap-8" entering={FadeInRight.springify()} key="step-2">
+                        {showsSeats && (
+                            <View className="flex-row gap-4">
+                                <View className="flex-1">
+                                    <Input
+                                        keyboardType="numeric"
+                                        label="Seats / Package Slots"
+                                        onChangeText={(value) =>
+                                            updateDraft({
+                                                seatsTotal: Number(value.replace(/\D/g, '') || 0),
+                                            })
+                                        }
+                                        value={String(draft.seatsTotal)}
+                                    />
+                                </View>
+                            </View>
+                        )}
+
+                        <View className="gap-2">
+                            <Text
+                                className={cn(
+                                    typography.classes.label,
+                                    'text-center text-[11px] uppercase tracking-[1.8px] text-text-muted'
+                                )}
+                            >
+                                Fare
+                            </Text>
+                            <View className="items-center justify-center rounded-[24px] bg-brand-100 px-6 py-6">
+                                <Text
                                     className={cn(
-                                        'flex-row items-center gap-2 rounded-pill px-4 py-3',
-                                        selected ? 'bg-brand-700' : 'bg-surface-card'
+                                        typography.classes.display,
+                                        'text-3xl text-brand-700'
                                     )}
-                                    key={mode.value}
-                                    onPress={() => selectTransportMode(mode)}
                                 >
-                                    <MaterialCommunityIcons
-                                        color={selected ? 'white' : '#464554'}
-                                        name={mode.icon}
-                                        size={16}
-                                    />
-                                    <Text
-                                        className={cn(
-                                            typography.classes.bodyMedium,
-                                            'text-sm',
-                                            selected ? 'text-white' : 'text-text-secondary'
-                                        )}
-                                    >
-                                        {mode.value}
-                                    </Text>
-                                </Pressable>
-                            )
-                        })}
-                    </View>
-                </View>
-
-                {showsSeats && (
-                    <View className="flex-row gap-4">
-                        <View className="flex-1">
-                            <Input
-                                keyboardType="numeric"
-                                label="Seats / Package Slots"
-                                onChangeText={(value) =>
-                                    updateDraft({ seatsTotal: Number(value.replace(/\D/g, '') || 0) })
-                                }
-                                value={String(draft.seatsTotal)}
-                            />
-                        </View>
-                    </View>
-                )}
-
-                <View className="flex-row gap-4">
-                    <View className="flex-1">
-                        <Text
-                            className={cn(
-                                typography.classes.label,
-                                'text-[11px] uppercase tracking-[1.8px] text-text-muted'
-                            )}
-                        >
-                            Fare
-                        </Text>
-                        <View className="mt-2 min-h-14 justify-center rounded-[20px] bg-brand-100 px-4">
-                            {hasMapPreview ? (
-                                <>
-                                    <Text
-                                        className={cn(
-                                            typography.classes.display,
-                                            'text-xl text-brand-700'
-                                        )}
-                                    >
-                                        {formatCurrency(draft.price)}
-                                    </Text>
-                                    <Text
-                                        className={cn(
-                                            typography.classes.bodyMedium,
-                                            'text-xs text-brand-900'
-                                        )}
-                                    >
-                                        Set automatically from distance & transport, for fair
-                                        pricing.
-                                    </Text>
-                                </>
-                            ) : (
+                                    {formatCurrency(draft.price)}
+                                </Text>
                                 <Text
                                     className={cn(
                                         typography.classes.bodyMedium,
-                                        'py-4 text-sm text-brand-900'
+                                        'mt-1 text-center text-xs text-brand-900'
                                     )}
                                 >
-                                    Pick both locations to see the fare
+                                    Set automatically from distance & transport, for fair pricing.
                                 </Text>
-                            )}
+                            </View>
                         </View>
-                    </View>
-                    <View className="flex-1">
-                        <Input
-                            label="Description"
-                            onChangeText={(value) => updateDraft({ description: value })}
-                            placeholder="Short route note"
-                            value={draft.description}
-                        />
-                    </View>
-                </View>
 
-                <Card className="gap-4 bg-surface-container">
-                    <View className="flex-row items-center gap-3">
-                        <View className="h-12 w-12 items-center justify-center rounded-pill bg-surface-card">
-                            <MaterialCommunityIcons
-                                color="#464554"
-                                name="chart-timeline-variant"
-                                size={22}
+                        <View>
+                            <Input
+                                label="Description"
+                                onChangeText={(value) => updateDraft({ description: value })}
+                                placeholder="Short route note"
+                                value={draft.description}
                             />
                         </View>
-                        <View className="flex-1">
-                            <Text
-                                className={cn(
-                                    typography.classes.headline,
-                                    'text-lg text-text-primary'
-                                )}
-                            >
-                                Suggested efficiency
-                            </Text>
-                            <Text
-                                className={cn(
-                                    typography.classes.bodyMedium,
-                                    'mt-1 text-sm leading-6 text-text-secondary'
-                                )}
-                            >
-                                {efficiencyText}
-                            </Text>
-                        </View>
-                    </View>
-                    <RouteTracker progress={formProgress} />
-                </Card>
 
-                {error ? (
-                    <Text className={cn(typography.classes.bodyMedium, 'text-sm text-danger-500')}>
-                        {error}
-                    </Text>
-                ) : null}
+                        {error ? (
+                            <Text
+                                className={cn(typography.classes.bodyMedium, 'text-sm text-danger-500')}
+                            >
+                                {error}
+                            </Text>
+                        ) : null}
 
-                <Button
-                    fullWidth
-                    label={saving ? 'Publishing route...' : 'Continue to Offer Details'}
-                    onPress={handleSubmit}
-                />
+                        <Button
+                            fullWidth
+                            label={saving ? 'Publishing route...' : 'Publish Route'}
+                            onPress={handleSubmit}
+                        />
+                    </Animated.View>
+                )}
             </ScrollView>
         </SafeAreaView>
     )
