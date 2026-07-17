@@ -16,7 +16,7 @@ const initialDraft: CreateRoutePayload = {
     toLng: 0,
     departureDate: '',
     departureTime: '',
-    transportMode: 'Private SUV',
+    transportMode: 'Car',
     seatsTotal: 2,
     price: 1450,
     description: '',
@@ -62,7 +62,7 @@ export const usePostRouteStore = create<PostRouteState>()(
             },
         }),
         {
-            name: 'routelink-post-route-draft',
+            name: 'movi-post-route-draft',
             storage: createJSONStorage(() => AsyncStorage),
             partialize: (state) => ({
                 draft: state.draft,

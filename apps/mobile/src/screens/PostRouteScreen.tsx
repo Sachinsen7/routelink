@@ -1,5 +1,6 @@
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons'
 import type { NativeStackScreenProps } from '@react-navigation/native-stack'
+import type { ComponentProps } from 'react'
 import { useEffect } from 'react'
 import { Pressable, ScrollView, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -16,6 +17,18 @@ import { cn } from '../utils/cn'
 import type { RootStackParamList } from '../navigation/types'
 
 type Props = NativeStackScreenProps<RootStackParamList, 'PostRoute'>
+
+const TRANSPORT_MODES: Array<{
+    value: string
+    icon: ComponentProps<typeof MaterialCommunityIcons>['name']
+}> = [
+    { value: 'Car', icon: 'car' },
+    { value: 'Bike', icon: 'motorbike' },
+    { value: 'Auto', icon: 'rickshaw' },
+    { value: 'Bus', icon: 'bus' },
+    { value: 'Train', icon: 'train' },
+    { value: 'Flight', icon: 'airplane' },
+]
 
 export function PostRouteScreen({ navigation, route }: Props) {
     const { draft, updateDraft, submitDraft, saving, error } = usePostRouteStore()
@@ -61,7 +74,7 @@ export function PostRouteScreen({ navigation, route }: Props) {
                         size={22}
                     />
                 }
-                title="RouteLink"
+                title="movi"
             />
 
             <ScrollView
@@ -190,14 +203,45 @@ export function PostRouteScreen({ navigation, route }: Props) {
                     </View>
                 </View>
 
-                <View className="flex-row gap-4">
-                    <View className="flex-1">
-                        <Input
-                            label="Transport Mode"
-                            onChangeText={(value) => updateDraft({ transportMode: value })}
-                            value={draft.transportMode}
-                        />
+                <View className="gap-3">
+                    <Text
+                        className={cn(typography.classes.label, 'text-xs uppercase text-text-muted')}
+                    >
+                        How are you travelling?
+                    </Text>
+                    <View className="flex-row flex-wrap gap-2">
+                        {TRANSPORT_MODES.map((mode) => {
+                            const selected = draft.transportMode === mode.value
+                            return (
+                                <Pressable
+                                    className={cn(
+                                        'flex-row items-center gap-2 rounded-pill px-4 py-3',
+                                        selected ? 'bg-brand-700' : 'bg-surface-card'
+                                    )}
+                                    key={mode.value}
+                                    onPress={() => updateDraft({ transportMode: mode.value })}
+                                >
+                                    <MaterialCommunityIcons
+                                        color={selected ? 'white' : '#464554'}
+                                        name={mode.icon}
+                                        size={16}
+                                    />
+                                    <Text
+                                        className={cn(
+                                            typography.classes.bodyMedium,
+                                            'text-sm',
+                                            selected ? 'text-white' : 'text-text-secondary'
+                                        )}
+                                    >
+                                        {mode.value}
+                                    </Text>
+                                </Pressable>
+                            )
+                        })}
                     </View>
+                </View>
+
+                <View className="flex-row gap-4">
                     <View className="flex-1">
                         <Input
                             keyboardType="numeric"
