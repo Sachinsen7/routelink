@@ -107,7 +107,7 @@ export function RouteDetailScreen({ navigation, route }: Props) {
                         <Ionicons color="#767586" name="notifications-outline" size={20} />
                     </View>
                 }
-                title="RouteLink"
+                title="movi"
             />
 
             <ScrollView
@@ -149,8 +149,8 @@ export function RouteDetailScreen({ navigation, route }: Props) {
                     </View>
 
                     <View className="gap-4">
-                        <View className="flex-row items-center justify-between">
-                            <View>
+                        <View className="flex-row items-start justify-between gap-4">
+                            <View className="flex-1">
                                 <Text
                                     className={cn(
                                         typography.classes.label,
@@ -164,11 +164,12 @@ export function RouteDetailScreen({ navigation, route }: Props) {
                                         typography.classes.headline,
                                         'mt-1 text-xl text-text-primary'
                                     )}
+                                    numberOfLines={2}
                                 >
                                     {routeDetail.fromCity}
                                 </Text>
                             </View>
-                            <View className="items-end">
+                            <View className="flex-1 items-end">
                                 <Text
                                     className={cn(
                                         typography.classes.label,
@@ -180,8 +181,9 @@ export function RouteDetailScreen({ navigation, route }: Props) {
                                 <Text
                                     className={cn(
                                         typography.classes.headline,
-                                        'mt-1 text-xl text-text-primary'
+                                        'mt-1 text-xl text-text-primary text-right'
                                     )}
+                                    numberOfLines={2}
                                 >
                                     {routeDetail.toCity}
                                 </Text>

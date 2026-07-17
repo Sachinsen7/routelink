@@ -79,6 +79,7 @@ export function RouteCard({
                                     typography.classes.headline,
                                     'mt-1 text-lg text-text-primary'
                                 )}
+                                numberOfLines={2}
                             >
                                 {route.fromCity}
                             </Text>
@@ -114,6 +115,7 @@ export function RouteCard({
                                     typography.classes.headline,
                                     'mt-1 text-lg text-text-primary'
                                 )}
+                                numberOfLines={2}
                             >
                                 {route.toCity}
                             </Text>
