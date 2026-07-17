@@ -2,7 +2,7 @@ import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons'
 import type { NativeStackScreenProps } from '@react-navigation/native-stack'
 import { useEffect, useState } from 'react'
 import { Image, ScrollView, Share, Text, View } from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { Badge } from '../components/ui/Badge'
 import { Button } from '../components/ui/Button'
@@ -29,6 +29,7 @@ export function RouteDetailScreen({ navigation, route }: Props) {
     const ensureRoom = useChatStore((state) => state.ensureRoom)
     const requesterId = useSessionStore((state) => state.userId)
     const [traveler, setTraveler] = useState<UserProfile | null>(null)
+    const insets = useSafeAreaInsets()
 
     useEffect(() => {
         loadRouteDetail(route.params.routeId)
@@ -127,6 +128,9 @@ export function RouteDetailScreen({ navigation, route }: Props) {
         })
     }
 
+    const hasCoords = routeDetail.fromLat !== 0 || routeDetail.toLat !== 0
+    const scrollBottomPadding = (hasCoords ? 210 : 140) + insets.bottom
+
     return (
         <SafeAreaView className="flex-1 bg-surface-base">
             <TopBar
@@ -153,7 +157,8 @@ export function RouteDetailScreen({ navigation, route }: Props) {
             />
 
             <ScrollView
-                contentContainerClassName="gap-6 px-4 pb-32 pt-4"
+                contentContainerClassName="gap-6 px-4 pt-4"
+                contentContainerStyle={{ paddingBottom: scrollBottomPadding }}
                 showsVerticalScrollIndicator={false}
             >
                 <RouteMapView
@@ -321,7 +326,10 @@ export function RouteDetailScreen({ navigation, route }: Props) {
                 </Card>
             </ScrollView>
 
-            <View className="absolute bottom-0 left-0 right-0 border-t border-stroke-muted bg-white/80 px-4 pb-8 pt-4">
+            <View
+                className="absolute bottom-0 left-0 right-0 border-t border-stroke-muted bg-white px-4 pt-4"
+                style={{ paddingBottom: insets.bottom + 16 }}
+            >
                 <View className="flex-row items-center justify-between gap-4">
                     <View>
                         <Text
@@ -356,7 +364,7 @@ export function RouteDetailScreen({ navigation, route }: Props) {
                     </View>
                 </View>
 
-                {(routeDetail.fromLat !== 0 || routeDetail.toLat !== 0) && (
+                {hasCoords && (
                     <View className="mt-3">
                         <Button
                             fullWidth
