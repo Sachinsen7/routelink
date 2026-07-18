@@ -1,5 +1,5 @@
 {
-    "name": "@routelink/route-service",
+    "name": "@movi/route-service",
     "version": "0.1.0",
     "private": true,
     "description": "Routes, requests, and matching",

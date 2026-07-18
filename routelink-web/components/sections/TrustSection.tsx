@@ -18,7 +18,7 @@ export function TrustSection() {
                         </div>
                         <h2>Trust built into every route.</h2>
                         <p className="trust-intro">
-                            Every important moment in RouteLink is designed to feel calm,
+                            Every important moment in movi is designed to feel calm,
                             transparent, and verified from first match to final handoff.
                         </p>
                         <div className="trust-points">
@@ -41,7 +41,7 @@ export function TrustSection() {
                     </div>
                     <div className="trust-media">
                         <img
-                            alt="RouteLink trust and verification themed imagery"
+                            alt="movi trust and verification themed imagery"
                             src={trustImage}
                         />
                     </div>

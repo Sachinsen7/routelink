@@ -41,7 +41,7 @@ export const useSessionStore = create<SessionState>()(
             setHasHydrated: (value) => set({ hasHydrated: value }),
         }),
         {
-            name: 'routelink-session',
+            name: 'movi-session',
             storage: createJSONStorage(() => AsyncStorage),
             partialize: (state) => ({
                 accessToken: state.accessToken,

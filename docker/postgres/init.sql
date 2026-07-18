@@ -1,6 +1,6 @@
-CREATE DATABASE routelink_auth;
-CREATE DATABASE routelink_user;
-CREATE DATABASE routelink_route;
-CREATE DATABASE routelink_chat;
-CREATE DATABASE routelink_payment;
-CREATE DATABASE routelink_notification;
+CREATE DATABASE movi_auth;
+CREATE DATABASE movi_user;
+CREATE DATABASE movi_route;
+CREATE DATABASE movi_chat;
+CREATE DATABASE movi_payment;
+CREATE DATABASE movi_notification;

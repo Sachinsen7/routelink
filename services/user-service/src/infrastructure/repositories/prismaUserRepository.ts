@@ -24,7 +24,7 @@ export class PrismaUserRepository implements UserRepository {
 
         return {
             userId,
-            name: profile?.name || 'RouteLink User',
+            name: profile?.name || 'movi User',
             avatarUrl: profile?.avatarUrl || null,
             bio: profile?.bio || null,
             averageRating: reputation?.averageRating || 0,

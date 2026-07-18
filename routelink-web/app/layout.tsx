@@ -13,7 +13,7 @@ const inter = Inter({
 })
 
 export const metadata: Metadata = {
-    title: 'RouteLink',
+    title: 'movi',
     description: 'The future of inter-city travel and delivery.',
 }
 

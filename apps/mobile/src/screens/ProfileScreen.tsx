@@ -30,7 +30,7 @@ export function ProfileScreen() {
         }, [loadProfile])
     )
 
-    const name = profile?.name || 'RouteLink User'
+    const name = profile?.name || 'movi User'
     const bio =
         profile?.bio ||
         'Regular traveler between Bangalore and Mumbai. Helping peers move packages safely and efficiently.'
@@ -47,7 +47,7 @@ export function ProfileScreen() {
                         size={22}
                     />
                 }
-                title="RouteLink"
+                title="movi"
             />
 
             <ScrollView

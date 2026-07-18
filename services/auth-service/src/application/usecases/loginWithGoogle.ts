@@ -24,7 +24,7 @@ export class LoginWithGoogle {
 
         if (!user) {
             user = await this.authRepository.createUser({
-                name: profile.name || 'RouteLink User',
+                name: profile.name || 'movi User',
                 email: profile.email,
             })
         }

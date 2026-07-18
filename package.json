@@ -1,5 +1,5 @@
 {
-    "name": "routelink",
+    "name": "movi",
     "private": true,
     "workspaces": [
         "services/*"

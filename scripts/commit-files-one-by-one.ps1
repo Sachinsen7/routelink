@@ -1,6 +1,6 @@
 param(
     [int]$TargetCount = 0,
-    [string]$PriorityPrefix = "routelink-web/",
+    [string]$PriorityPrefix = "movi-web/",
     [switch]$PushEach = $true,
     [switch]$DryRun
 )
@@ -158,8 +158,8 @@ function Get-CommitMessage {
     $extension = [System.IO.Path]::GetExtension($path).ToLowerInvariant()
     $verb = Get-CommitVerb -FilePath $path
 
-    if ($path -match '^routelink-web/next-env\.d\.ts$') {
-        return "chore(routelink-web): $verb next env types"
+    if ($path -match '^movi-web/next-env\.d\.ts$') {
+        return "chore(movi-web): $verb next env types"
     }
 
     if ($path -match '/generated/') {
@@ -249,20 +249,20 @@ function Get-CommitMessage {
         return "feat($scope): $verb shared $baseName component"
     }
 
-    if ($path -match '^routelink-web/app/page\.tsx$') {
-        return "feat(routelink-web): $verb landing page"
+    if ($path -match '^movi-web/app/page\.tsx$') {
+        return "feat(movi-web): $verb landing page"
     }
 
-    if ($path -match '^routelink-web/app/layout\.tsx$') {
-        return "feat(routelink-web): $verb app layout"
+    if ($path -match '^movi-web/app/layout\.tsx$') {
+        return "feat(movi-web): $verb app layout"
     }
 
-    if ($path -match '^routelink-web/app/globals\.css$') {
-        return "style(routelink-web): $verb global styles"
+    if ($path -match '^movi-web/app/globals\.css$') {
+        return "style(movi-web): $verb global styles"
     }
 
-    if ($path -match '^routelink-web/lib/') {
-        return "feat(routelink-web): $verb site content"
+    if ($path -match '^movi-web/lib/') {
+        return "feat(movi-web): $verb site content"
     }
 
     if ($extension -in @('.png', '.jpg', '.jpeg', '.svg', '.webp')) {

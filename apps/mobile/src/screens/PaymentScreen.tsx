@@ -175,7 +175,7 @@ export function PaymentScreen({ navigation, route }: Props) {
                                     'mt-1 text-sm text-text-secondary'
                                 )}
                             >
-                                RouteLink verified partner • 24h
+                                movi verified partner • 24h
                             </Text>
                         </View>
                     </View>

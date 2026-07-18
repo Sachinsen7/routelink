@@ -1,5 +1,5 @@
 {
-    "name": "@routelink/auth-service",
+    "name": "@movi/auth-service",
     "version": "0.1.0",
     "private": true,
     "description": "Authentication and identity management",

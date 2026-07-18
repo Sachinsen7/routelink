@@ -34,7 +34,7 @@ export function LoginSignupScreen({ navigation }: Props) {
                             'text-[30px] tracking-[-1px] text-brand-700'
                         )}
                     >
-                        RouteLink
+                        movi
                     </Text>
                 </View>
 
@@ -52,7 +52,7 @@ export function LoginSignupScreen({ navigation }: Props) {
                                 'text-[32px] leading-[38px] text-text-primary'
                             )}
                         >
-                            {mode === 'LOGIN' ? 'Welcome back' : 'Create your RouteLink account'}
+                            {mode === 'LOGIN' ? 'Welcome back' : 'Create your movi account'}
                         </Text>
                         <Text
                             className={cn(

@@ -92,7 +92,7 @@ export function HeroSection() {
                             <div className="avatar-stack">
                                 {heroAvatars.map((avatar, index) => (
                                     <img
-                                        alt={`Verified RouteLink user ${index + 1}`}
+                                        alt={`Verified movi user ${index + 1}`}
                                         className="avatar-stack__image"
                                         key={avatar}
                                         src={avatar}
@@ -122,7 +122,7 @@ export function HeroSection() {
                         transition={{ ...transition, delay: 0.3 }}
                     >
                         <img
-                            alt="RouteLink mobile interface showing active travel and delivery tracking"
+                            alt="movi mobile interface showing active travel and delivery tracking"
                             className="hero-phone__image"
                             src={heroImage}
                         />
