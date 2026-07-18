@@ -1,7 +1,3 @@
-/**
- * Google Maps Directions API service
- * Fetches real route polylines, steps, distance, and ETA.
- */
 
 const GOOGLE_MAPS_API_KEY = process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY ?? ''
 
@@ -11,12 +7,12 @@ export type LatLng = {
 }
 
 export type DirectionsStep = {
-    instruction: string // HTML stripped
-    distance: string // e.g. "1.2 km"
-    duration: string // e.g. "3 mins"
+    instruction: string
+    distance: string
+    duration: string
     startLocation: LatLng
     endLocation: LatLng
-    maneuver?: string // e.g. "turn-left", "roundabout-right"
+    maneuver?: string
 }
 
 export type DirectionsResult = {
@@ -32,7 +28,6 @@ export type DirectionsResult = {
     }
 }
 
-/** Decode a Google encoded polyline string into lat/lng array */
 function decodePolyline(encoded: string): LatLng[] {
     const coords: LatLng[] = []
     let index = 0
@@ -71,15 +66,10 @@ function decodePolyline(encoded: string): LatLng[] {
     return coords
 }
 
-/** Strip HTML tags from Google's instruction strings */
 function stripHtml(html: string): string {
     return html.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim()
 }
 
-/**
- * Fetch turn-by-turn directions between two points.
- * Uses Google Directions API v2 (Routes API).
- */
 export async function fetchDirections(
     origin: LatLng,
     destination: LatLng,
@@ -139,9 +129,6 @@ export async function fetchDirections(
     }
 }
 
-/**
- * Reverse geocode a lat/lng to a human-readable address.
- */
 export async function reverseGeocode(location: LatLng): Promise<string> {
     const url =
         `https://maps.googleapis.com/maps/api/geocode/json` +

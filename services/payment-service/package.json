@@ -1,5 +1,5 @@
 {
-    "name": "@routelink/payment-service",
+    "name": "@movi/payment-service",
     "version": "0.1.0",
     "private": true,
     "description": "Payments and transactions",

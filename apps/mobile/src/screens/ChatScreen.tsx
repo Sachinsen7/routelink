@@ -1,5 +1,5 @@
-import { ConversationView } from '../components/chat/ConversationView'
+import { ChatListScreen } from './ChatListScreen'
 
 export function ChatScreen() {
-    return <ConversationView />
+    return <ChatListScreen />
 }

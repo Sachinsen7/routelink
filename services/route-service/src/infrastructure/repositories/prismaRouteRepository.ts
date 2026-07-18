@@ -35,11 +35,21 @@ export class PrismaRouteRepository implements RouteRepository {
             status: 'ACTIVE',
             fromCity: input.fromCity,
             toCity: input.toCity,
-            departureTime: input.departureAfter
-                ? {
-                      gte: input.departureAfter,
-                  }
-                : undefined,
+            transportMode: input.transportMode,
+            departureTime:
+                input.departureAfter || input.departureBefore
+                    ? {
+                          gte: input.departureAfter,
+                          lte: input.departureBefore,
+                      }
+                    : undefined,
+            price:
+                input.minPrice !== undefined || input.maxPrice !== undefined
+                    ? {
+                          gte: input.minPrice,
+                          lte: input.maxPrice,
+                      }
+                    : undefined,
         }
 
         return prisma.route.findMany({

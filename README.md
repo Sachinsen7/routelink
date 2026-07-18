@@ -1,6 +1,6 @@
-# RouteLink Backend
+# movi Backend
 
-Microservice backbone for RouteLink.
+Microservice backbone for movi.
 
 ## Services
 
@@ -24,4 +24,4 @@ npm -w services/auth-service run dev
 docker compose up --build
 ```
 
-# routelink
+# movi

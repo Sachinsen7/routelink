@@ -65,12 +65,20 @@ export async function registerRouteRoutes(app: FastifyInstance) {
             fromCity?: string
             toCity?: string
             departureAfter?: string
+            departureBefore?: string
+            transportMode?: string
+            minPrice?: string
+            maxPrice?: string
         }
 
         const result = await searchRoutes.execute({
             fromCity: query.fromCity,
             toCity: query.toCity,
             departureAfter: query.departureAfter ? new Date(query.departureAfter) : undefined,
+            departureBefore: query.departureBefore ? new Date(query.departureBefore) : undefined,
+            transportMode: query.transportMode,
+            minPrice: query.minPrice ? Number(query.minPrice) : undefined,
+            maxPrice: query.maxPrice ? Number(query.maxPrice) : undefined,
         })
 
         return reply.send(result)

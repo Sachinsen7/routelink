@@ -53,7 +53,7 @@ export class TwilioOtpProvider {
         const message = await this.client.messages.create({
             to: formattedPhone,
             from: this.fromPhone,
-            body: `Your RouteLink OTP is ${code}`,
+            body: `Your movi OTP is ${code}`,
         })
 
         return {

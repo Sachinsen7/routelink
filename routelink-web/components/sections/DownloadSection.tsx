@@ -7,7 +7,7 @@ export function DownloadSection() {
                 <div className="download-card">
                     <div className="download-glow download-glow--right" />
                     <div className="download-glow download-glow--left" />
-                    <div className="download-eyebrow">Launch RouteLink</div>
+                    <div className="download-eyebrow">Launch movi</div>
                     <h2>Get Started Today</h2>
                     <p>
                         Join thousands of travelers and senders building India&apos;s most trusted

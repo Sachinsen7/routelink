@@ -50,6 +50,10 @@ export class RequestOtpLogin {
 
         const delivery = await this.otpProvider.sendOtp(phone, code)
 
+        if (!delivery.delivered) {
+            console.log(`[auth] mock OTP for ${phone}: ${code}`)
+        }
+
         return {
             phone,
             purpose,

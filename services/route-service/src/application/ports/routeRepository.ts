@@ -17,6 +17,10 @@ export interface SearchRoutesInput {
     fromCity?: string
     toCity?: string
     departureAfter?: Date
+    departureBefore?: Date
+    transportMode?: string
+    minPrice?: number
+    maxPrice?: number
 }
 
 export interface CreateRouteRequestInput {

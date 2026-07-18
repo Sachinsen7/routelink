@@ -52,7 +52,7 @@ export function VerificationScreen({ navigation }: Props) {
                             'text-base leading-7 text-text-secondary'
                         )}
                     >
-                        RouteLink uses one-time identity verification to build trust across routes,
+                        movi uses one-time identity verification to build trust across routes,
                         pickups, and payments.
                     </Text>
                 </View>

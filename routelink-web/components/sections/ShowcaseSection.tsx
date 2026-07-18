@@ -104,7 +104,7 @@ export function ShowcaseSection() {
                                 whileInView={{ opacity: 1, y: 0, scale: 1 }}
                             >
                                 <DeviceFrame
-                                    alt={showcaseAlts[index] ?? 'RouteLink product screen'}
+                                    alt={showcaseAlts[index] ?? 'movi product screen'}
                                     src={image}
                                 />
                             </motion.div>

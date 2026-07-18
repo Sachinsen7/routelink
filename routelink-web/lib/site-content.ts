@@ -38,7 +38,7 @@ export const features = [
         tone: 'gradient',
         icon: 'route',
         image: featureImageSrc1.src,
-        alt: 'RouteLink tracking interface with active travel route',
+        alt: 'movi tracking interface with active travel route',
         stats: ['2 mins to post a route', 'Verified handoff flow', 'Live route coordination'],
     },
     {
@@ -49,7 +49,7 @@ export const features = [
         tone: 'secondary',
         icon: 'package',
         image: featureImageSrc2.src,
-        alt: 'RouteLink package requests and pricing interface',
+        alt: 'movi package requests and pricing interface',
         stats: ['Same-day inter-city options', 'Half the courier cost', 'Cleaner booking flow'],
     },
     {
@@ -60,7 +60,7 @@ export const features = [
         tone: 'accent',
         icon: 'shield',
         image: featureImageSrc3.src,
-        alt: 'RouteLink verified profile and trust indicators',
+        alt: 'movi verified profile and trust indicators',
         stats: ['DigiLocker backed identity', 'Transit-safe matching', 'End-to-end visibility'],
     },
 ]
@@ -96,7 +96,7 @@ export const trustPoints = [
     {
         title: 'Transit Insurance',
         description:
-            'Every package delivered through RouteLink is covered by premium transit insurance.',
+            'Every package delivered through movi is covered by premium transit insurance.',
         icon: 'shield',
     },
 ]

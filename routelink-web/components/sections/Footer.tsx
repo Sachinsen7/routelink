@@ -7,7 +7,7 @@ export function Footer() {
                 <div className="footer-brand">
                     <div className="footer-brand__meta">
                         <a className="brand footer-brand__title" href="#">
-                            RouteLink
+                            movi
                         </a>
                         <span className="footer-brand__tag">Inter-city logistics</span>
                     </div>
@@ -24,7 +24,7 @@ export function Footer() {
                 </div>
             </div>
             <div className="shell footer-bottom">
-                <p>© 2024 RouteLink Technologies. All rights reserved.</p>
+                <p>© 2024 movi Technologies. All rights reserved.</p>
                 <a href="#download">Download the app</a>
             </div>
         </footer>

@@ -1,7 +1,12 @@
 import { create } from 'zustand'
 
 import { getErrorMessage } from '../api/errors'
-import { createRouteRequest, getRouteById, searchRoutes } from '../api/services/routes'
+import {
+    createRouteRequest,
+    getRouteById,
+    searchRoutes,
+    type SearchRoutesParams,
+} from '../api/services/routes'
 import type { RouteDetail, RouteItem, RouteRequestType } from '../types/route'
 import { useSessionStore } from './sessionStore'
 
@@ -13,11 +18,7 @@ type RoutesState = {
     requesting: boolean
     error: string | null
     loadRecommended: () => Promise<void>
-    searchDiscover: (query?: {
-        fromCity?: string
-        toCity?: string
-        departureAfter?: string
-    }) => Promise<void>
+    searchDiscover: (query?: SearchRoutesParams) => Promise<void>
     loadRouteDetail: (routeId: string) => Promise<void>
     requestSpace: (input: {
         routeId: string
@@ -95,7 +96,7 @@ export const useRoutesStore = create<RoutesState>((set) => ({
                     input.type === 'PACKAGE'
                         ? {
                               weight: input.packageSizeKg || 1,
-                              description: input.message || 'RouteLink package request',
+                              description: input.message || 'movi package request',
                           }
                         : undefined,
             })

@@ -36,7 +36,7 @@ export function FeaturesSection() {
                             <h2>Reimagining Logistics</h2>
                         </div>
                         <p>
-                            Built for speed, efficiency, and social trust. RouteLink should feel
+                            Built for speed, efficiency, and social trust. movi should feel
                             closer to a modern travel product than a tired courier dashboard.
                         </p>
                     </div>

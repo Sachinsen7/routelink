@@ -1,19 +1,23 @@
-import { BlurView } from 'expo-blur'
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons'
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
-import type { BottomTabNavigationOptions } from '@react-navigation/bottom-tabs'
-import { useNavigation } from '@react-navigation/native'
-import { StyleSheet, Text, View } from 'react-native'
+import type { BottomTabBarProps } from '@react-navigation/bottom-tabs'
+import { CommonActions } from '@react-navigation/native'
+import { useEffect } from 'react'
+import { Pressable, Text, View } from 'react-native'
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { colors } from '../constants/colors'
-import { shadows } from '../constants/shadows'
+import { spring } from '../constants/motion'
 import { typography } from '../constants/typography'
 import { HomeScreen } from '../features/home/screens/HomeScreen'
 import { ChatScreen } from '../screens/ChatScreen'
 import { DiscoverScreen } from '../screens/DiscoverScreen'
 import { ProfileScreen } from '../screens/ProfileScreen'
 import { useNotificationsStore } from '../store/notificationsStore'
-import type { MainTabParamList, RootStackParamList } from './types'
+import { cn } from '../utils/cn'
+import { hapticSelection } from '../utils/haptics'
+import type { MainTabParamList } from './types'
 
 const Tab = createBottomTabNavigator<MainTabParamList>()
 
@@ -21,162 +25,180 @@ function PostPlaceholderScreen() {
     return null
 }
 
-function getTabLabel(routeName: keyof MainTabParamList) {
-    switch (routeName) {
-        case 'Home':
-            return 'Home'
-        case 'Discover':
-            return 'Discover'
-        case 'Post':
-            return 'Post'
-        case 'Chat':
-            return 'Chat'
-        case 'Profile':
-            return 'Profile'
-    }
+const TAB_ORDER: Array<keyof MainTabParamList> = ['Home', 'Discover', 'Post', 'Chat', 'Profile']
+
+const TAB_LABELS: Record<keyof MainTabParamList, string> = {
+    Home: 'Home',
+    Discover: 'Discover',
+    Post: 'Post',
+    Chat: 'Chat',
+    Profile: 'Profile',
 }
 
-function renderTabIcon(routeName: keyof MainTabParamList, color: string, focused: boolean) {
-    const wrapperClassName = focused
-        ? 'min-w-[58px] items-center rounded-[18px] bg-brand-100 px-4 py-2'
-        : 'min-w-[58px] items-center px-4 py-2'
-
+function TabGlyph({
+    routeName,
+    color,
+    size,
+    focused,
+}: {
+    routeName: keyof MainTabParamList
+    color: string
+    size: number
+    focused: boolean
+}) {
     switch (routeName) {
         case 'Home':
-            return (
-                <View className={wrapperClassName}>
-                    <Ionicons color={color} name={focused ? 'home' : 'home-outline'} size={22} />
-                </View>
-            )
+            return <Ionicons color={color} name={focused ? 'home' : 'home-outline'} size={size} />
         case 'Discover':
             return (
-                <View className={wrapperClassName}>
-                    <Ionicons
-                        color={color}
-                        name={focused ? 'compass' : 'compass-outline'}
-                        size={22}
-                    />
-                </View>
+                <Ionicons color={color} name={focused ? 'compass' : 'compass-outline'} size={size} />
             )
         case 'Post':
             return (
-                <View className={wrapperClassName}>
-                    <MaterialCommunityIcons color={color} name="plus-circle" size={26} />
-                </View>
+                <MaterialCommunityIcons
+                    color={color}
+                    name={focused ? 'plus-circle' : 'plus-circle-outline'}
+                    size={size}
+                />
             )
         case 'Chat':
             return (
-                <View className={wrapperClassName}>
-                    <MaterialCommunityIcons
-                        color={color}
-                        name={focused ? 'message-text' : 'message-text-outline'}
-                        size={22}
-                    />
-                </View>
+                <MaterialCommunityIcons
+                    color={color}
+                    name={focused ? 'message-text' : 'message-text-outline'}
+                    size={size}
+                />
             )
         case 'Profile':
             return (
-                <View className={wrapperClassName}>
-                    <MaterialCommunityIcons
-                        color={color}
-                        name={focused ? 'account-circle' : 'account-circle-outline'}
-                        size={24}
-                    />
-                </View>
+                <MaterialCommunityIcons
+                    color={color}
+                    name={focused ? 'account-circle' : 'account-circle-outline'}
+                    size={size + 2}
+                />
             )
     }
 }
 
-function TabBarSurface() {
+function TabButton({
+    routeName,
+    focused,
+    badge,
+    onPress,
+}: {
+    routeName: keyof MainTabParamList
+    focused: boolean
+    badge?: number
+    onPress: () => void
+}) {
+    const glow = useSharedValue(0)
+    const iconScale = useSharedValue(1)
+
+    useEffect(() => {
+        glow.value = withSpring(focused ? 1 : 0, spring.tap)
+        iconScale.value = withSpring(focused ? 1.06 : 1, spring.tap)
+    }, [focused, glow, iconScale])
+
+    const glowStyle = useAnimatedStyle(() => ({
+        opacity: glow.value,
+        transform: [{ scale: 0.7 + glow.value * 0.3 }],
+    }))
+
+    const iconStyle = useAnimatedStyle(() => ({
+        transform: [{ scale: iconScale.value }],
+    }))
+
+    const color = focused ? colors.brand['700'] : colors.text.muted
+
+    return (
+        <Pressable
+            accessibilityLabel={
+                badge && badge > 0
+                    ? `${TAB_LABELS[routeName]} tab, ${badge} unread`
+                    : `${TAB_LABELS[routeName]} tab`
+            }
+            className="flex-1 items-center justify-center gap-2 py-2"
+            onPress={onPress}
+        >
+            <View className="h-11 w-11 items-center justify-center">
+                <Animated.View
+                    className="absolute h-11 w-11 rounded-full bg-brand-100"
+                    style={glowStyle}
+                />
+                <Animated.View style={iconStyle}>
+                    <TabGlyph color={color} focused={focused} routeName={routeName} size={24} />
+                </Animated.View>
+                {badge && badge > 0 ? (
+                    <View className="absolute -right-1 -top-1 h-4 w-4 items-center justify-center rounded-full bg-danger-500">
+                        <Text className="font-manrope-bold text-[9px] text-white">
+                            {badge > 9 ? '9+' : badge}
+                        </Text>
+                    </View>
+                ) : null}
+            </View>
+            <Text
+                className={cn(
+                    typography.classes.bodyMedium,
+                    'text-[11px]',
+                    focused ? 'text-brand-700' : 'text-text-muted'
+                )}
+                numberOfLines={1}
+            >
+                {TAB_LABELS[routeName]}
+            </Text>
+        </Pressable>
+    )
+}
+
+function CustomTabBar({ state, navigation }: BottomTabBarProps) {
+    const insets = useSafeAreaInsets()
+    const unreadCount = useNotificationsStore(
+        (notificationState) => notificationState.items.filter((item) => !item.read).length
+    )
+
+    const focusedRouteName = state.routes[state.index]?.name
+
+    function handlePress(routeName: keyof MainTabParamList) {
+        hapticSelection()
+
+        if (routeName === 'Post') {
+            navigation.dispatch(CommonActions.navigate({ name: 'PostRoute' } as never))
+            return
+        }
+
+        if (focusedRouteName !== routeName) {
+            navigation.navigate(routeName)
+        }
+    }
+
     return (
         <View
-            style={{
-                flex: 1,
-                overflow: 'hidden',
-                borderRadius: 24,
-                backgroundColor: 'rgba(255,255,255,0.72)',
-            }}
+            className="absolute bottom-0 left-0 right-0 flex-row items-center border-t border-stroke-muted bg-white"
+            style={{ paddingBottom: insets.bottom, height: 84 + insets.bottom }}
         >
-            <BlurView intensity={45} style={StyleSheet.absoluteFillObject} tint="light" />
+            {TAB_ORDER.map((routeName) => (
+                <TabButton
+                    badge={routeName === 'Chat' ? unreadCount : undefined}
+                    focused={focusedRouteName === routeName}
+                    key={routeName}
+                    onPress={() => handlePress(routeName)}
+                    routeName={routeName}
+                />
+            ))}
         </View>
     )
 }
 
-function getTabOptions(routeName: keyof MainTabParamList): BottomTabNavigationOptions {
-    return {
-        headerShown: false,
-        tabBarShowLabel: true,
-        tabBarHideOnKeyboard: true,
-        tabBarActiveTintColor: colors.brand['700'],
-        tabBarInactiveTintColor: colors.text.muted,
-        tabBarStyle: {
-            position: 'absolute',
-            left: 16,
-            right: 16,
-            bottom: 18,
-            height: 92,
-            paddingTop: 8,
-            paddingBottom: 10,
-            borderTopWidth: 0,
-            borderRadius: 24,
-            overflow: 'hidden',
-            backgroundColor: 'transparent',
-            ...shadows.floating,
-        },
-        tabBarItemStyle: {
-            justifyContent: 'center',
-        },
-        tabBarBackground: () => <TabBarSurface />,
-        tabBarLabel: ({ focused, color }) => (
-            <Text
-                className={`${typography.classes.bodyMedium} mt-1 text-center text-[11px] ${
-                    focused ? 'text-brand-700' : 'text-text-muted'
-                }`}
-                numberOfLines={1}
-                style={{ color }}
-            >
-                {getTabLabel(routeName)}
-            </Text>
-        ),
-        tabBarIcon: ({ focused, color }) => renderTabIcon(routeName, color, focused),
-    }
-}
-
 export function TabNavigator() {
-    const navigation = useNavigation()
-    const unreadCount = useNotificationsStore(
-        (state) => state.items.filter((item) => !item.read).length
-    )
-
     return (
-        <Tab.Navigator screenOptions={({ route }) => getTabOptions(route.name)}>
+        <Tab.Navigator
+            screenOptions={{ headerShown: false }}
+            tabBar={(props) => <CustomTabBar {...props} />}
+        >
             <Tab.Screen component={HomeScreen} name="Home" />
             <Tab.Screen component={DiscoverScreen} name="Discover" />
-            <Tab.Screen
-                component={PostPlaceholderScreen}
-                listeners={{
-                    tabPress: (event) => {
-                        event.preventDefault()
-                        ;(
-                            navigation as unknown as {
-                                navigate: (name: keyof RootStackParamList) => void
-                            }
-                        ).navigate('PostRoute')
-                    },
-                }}
-                name="Post"
-            />
-            <Tab.Screen
-                component={ChatScreen}
-                name="Chat"
-                options={{
-                    tabBarBadge: undefined,
-                    tabBarAccessibilityLabel:
-                        unreadCount > 0
-                            ? `Chat tab, ${unreadCount} unread notifications`
-                            : 'Chat tab',
-                }}
-            />
+            <Tab.Screen component={PostPlaceholderScreen} name="Post" />
+            <Tab.Screen component={ChatScreen} name="Chat" />
             <Tab.Screen component={ProfileScreen} name="Profile" />
         </Tab.Navigator>
     )

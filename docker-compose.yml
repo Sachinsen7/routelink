@@ -4,7 +4,7 @@ services:
     postgres:
         image: postgres:16-alpine
         environment:
-            POSTGRES_USER: routelink
+            POSTGRES_USER: movi
             POSTGRES_PASSWORD: password
         ports:
             - '5432:5432'
@@ -59,11 +59,13 @@ services:
             PORT: 4004
             DATABASE_URL: postgresql://neondb_owner:npg_BYdLJ65ZmxVs@ep-green-bush-aht177vg-pooler.c-3.us-east-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require&schema=chat
             REDIS_URL: redis://redis:6379
+            AUTH_SERVICE_URL: http://auth-service:4001
         ports:
             - '4004:4004'
         depends_on:
             - postgres
             - redis
+            - auth-service
 
     payment-service:
         build: ./services/payment-service

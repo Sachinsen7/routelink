@@ -29,7 +29,7 @@ export default function NotFound() {
                         lineHeight: 1.8,
                     }}
                 >
-                    The page you requested does not exist in this RouteLink web build.
+                    The page you requested does not exist in this movi web build.
                 </p>
             </div>
         </main>

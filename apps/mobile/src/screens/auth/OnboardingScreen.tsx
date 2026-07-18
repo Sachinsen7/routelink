@@ -61,7 +61,7 @@ export function OnboardingScreen({ navigation }: Props) {
                             'text-xl tracking-[-1px] text-brand-700'
                         )}
                     >
-                        RouteLink
+                        movi
                     </Text>
                 </View>
 
@@ -69,7 +69,7 @@ export function OnboardingScreen({ navigation }: Props) {
                     className={cn(typography.classes.label, 'text-sm text-brand-700')}
                     onPress={() => {
                         completeOnboarding()
-                        navigation.replace('LoginSignup')
+                        navigation.replace('RoleSelection')
                     }}
                 >
                     Skip
@@ -138,7 +138,7 @@ export function OnboardingScreen({ navigation }: Props) {
                     label="Get Started"
                     onPress={() => {
                         completeOnboarding()
-                        navigation.replace('LoginSignup')
+                        navigation.replace('RoleSelection')
                     }}
                 />
 
